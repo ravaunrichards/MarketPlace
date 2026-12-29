@@ -163,7 +163,7 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
   }
 
   async function changeQuantity(line: CartLine, quantity: number) {
-    if (!supabase || quantity < 1 || quantity > 999) return
+    if (!supabase || quantity < 1 || quantity > 99) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
     await refreshCart()
