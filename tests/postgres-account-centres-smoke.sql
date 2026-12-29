@@ -1,10 +1,12 @@
 -- Run after all Marketplace migrations in the disposable CI database.
-insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222');
+insert into auth.users(id) values('22222222-2222-4222-8222-222222222222');
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 insert into public.marketplace_profiles(user_id,active_mode) values(auth.uid(),'buyer');
 insert into public.marketplace_buyer_addresses(buyer_user_id,recipient_name,phone,address_line1,city,country_code,is_default)
 values(auth.uid(),'Buyer Test','8760000000','1 Test Road','Ocho Rios','JM',true);
+insert into public.marketplace_seller_applications(applicant_user_id,store_name,store_slug,business_type,country_code)
+values(auth.uid(),'Approved CI Store','approved-ci-store','individual','JM');
 do $$ begin
  if (select count(*) from public.marketplace_buyer_addresses where buyer_user_id=auth.uid())<>1 then raise exception 'Buyer must read own shipping address'; end if;
  begin
@@ -16,8 +18,6 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
 select set_config('request.jwt.claims','{"app_metadata":{"marketplace_admin":true}}',false);
-insert into public.marketplace_seller_applications(applicant_user_id,store_name,store_slug,business_type,country_code)
-values('11111111-1111-4111-8111-111111111111','Approved CI Store','approved-ci-store','individual','JM');
 do $$ declare v_id uuid; v_result jsonb; begin
  select id into v_id from public.marketplace_seller_applications where store_slug='approved-ci-store';
  v_result:=public.marketplace_admin_review_seller_application(v_id,'approved','CI approval');
