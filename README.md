@@ -41,4 +41,4 @@ TIKORA Marketplace is the standalone global commerce product integrated into the
 
 ## Current repository status
 
-This repository was empty when the integration work began. This initial commit establishes its product boundary and integration contract only. It does **not** represent a deployed or operational Marketplace application. The actual Marketplace source files, assets and backend implementation still need to be supplied or created and verified.
+This repository now includes an initial responsive Marketplace web experience with category filtering, product search and an in-session demonstration basket. The listings are sample data; there is no live catalog API, persistent cart, checkout, payment processing, seller onboarding, shipping integration or production authentication in this first UI foundation. The interface must not be used to accept real orders or payments. Backend and TIKORA SSO integration remain separate delivery gates.
