@@ -47,8 +47,6 @@ drop policy if exists marketplace_cart_items_owner_all on public.marketplace_car
 create policy marketplace_cart_items_owner_all on public.marketplace_cart_items for all to authenticated using (exists(select 1 from public.marketplace_carts c where c.id=cart_id and c.buyer_user_id=auth.uid())) with check (exists(select 1 from public.marketplace_carts c where c.id=cart_id and c.buyer_user_id=auth.uid()));
 drop policy if exists marketplace_orders_buyer_read on public.marketplace_orders;
 create policy marketplace_orders_buyer_read on public.marketplace_orders for select to authenticated using (buyer_user_id=auth.uid());
-drop policy if exists marketplace_orders_seller_read on public.marketplace_orders;
-create policy marketplace_orders_seller_read on public.marketplace_orders for select to authenticated using (exists(select 1 from public.marketplace_order_items oi join public.marketplace_stores s on s.id=oi.store_id where oi.order_id=id and s.owner_user_id=auth.uid()));
 drop policy if exists marketplace_order_items_buyer_read on public.marketplace_order_items;
 create policy marketplace_order_items_buyer_read on public.marketplace_order_items for select to authenticated using (exists(select 1 from public.marketplace_orders o where o.id=order_id and o.buyer_user_id=auth.uid()));
 revoke insert,update,delete on public.marketplace_orders from anon,authenticated;
