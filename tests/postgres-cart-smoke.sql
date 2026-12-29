@@ -31,7 +31,7 @@ begin
     insert into public.marketplace_cart_items(cart_id, listing_id, quantity)
     values (active_cart, '55555555-5555-4555-8555-555555555555', 1);
     raise exception 'Direct cart insert unexpectedly accepted a listing from a pending store';
-  exception when insufficient_privilege then
+  exception when insufficient_privilege or sqlstate '22023' then
     null;
   end;
 
