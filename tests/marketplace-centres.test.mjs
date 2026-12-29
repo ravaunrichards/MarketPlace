@@ -37,6 +37,7 @@ assert.match(logistics,/revoke insert,update,delete on public\.marketplace_refun
 const adminOps=readFileSync(new URL('../supabase/migrations/007_marketplace_admin_moderation.sql',import.meta.url),'utf8')
 assert.match(adminOps,/marketplace_admin_moderate_listing/)
 assert.match(adminOps,/Only listings belonging to active stores can be published/)
+assert.match(adminOps,/p_decision::public\\.marketplace_listing_status/)
 assert.match(adminOps,/marketplace_admin_review_dispute/)
 assert.match(adminOps,/marketplace_admin_review_return_request/)
 assert.match(adminOps,/marketplace_audit_events/)

@@ -22,7 +22,7 @@ begin
  if not found then raise exception 'Marketplace listing not found' using errcode='P0002'; end if;
  select status into v_store_status from public.marketplace_stores where id=v_listing.store_id;
  if p_decision='active' and v_store_status is distinct from 'active' then raise exception 'Only listings belonging to active stores can be published' using errcode='55000'; end if;
- update public.marketplace_listings set status=p_decision,updated_at=pg_catalog.now() where id=p_listing_id;
+ update public.marketplace_listings set status=p_decision::public.marketplace_listing_status,updated_at=pg_catalog.now() where id=p_listing_id;
  insert into public.marketplace_audit_events(actor_user_id,action,resource_type,resource_id,details)
  values(auth.uid(),'listing.moderated','marketplace_listing',p_listing_id,pg_catalog.jsonb_build_object('decision',p_decision,'reviewer_note',coalesce(p_reviewer_note,''),'store_id',v_listing.store_id));
  return pg_catalog.jsonb_build_object('listing_id',p_listing_id,'status',p_decision);
