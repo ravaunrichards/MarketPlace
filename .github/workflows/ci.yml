@@ -72,6 +72,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-account-centres-smoke.sql
+      - name: Marketplace least-privilege grant smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-marketplace-privileges.sql
       - name: Schema safety tests
         run: npm test
       - name: Type-check and build
