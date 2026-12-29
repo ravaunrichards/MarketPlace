@@ -8,7 +8,7 @@ type Store={id:string;display_name:string;slug:string;status:string;currency_cod
 type Application={id:string;store_name:string;status:string;reviewer_note:string}
 type SellerListing={id:string;title:string;kind:string;category:string;status:string;price_minor:number;currency_code:string;created_at:string}
 type BuyerOrder={id:string;status:string;currency_code:string;total_minor:number;created_at:string}
-export default function MarketplaceCentres(){
+export default function MarketplaceCentres({initialMode}:{initialMode?:Mode}={}){
  const [mode,setMode]=useState<Mode>('buyer'),[admin,setAdmin]=useState(false),[preview,setPreview]=useState<Mode>(initialMode??'buyer')
  const [userId,setUserId]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState('')
  const [stores,setStores]=useState<Store[]>([]),[application,setApplication]=useState<Application|null>(null),[addresses,setAddresses]=useState<Address[]>([]),[sellerListings,setSellerListings]=useState<SellerListing[]>([]),[buyerOrders,setBuyerOrders]=useState<BuyerOrder[]>([])
