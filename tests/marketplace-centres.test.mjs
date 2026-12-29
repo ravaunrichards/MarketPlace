@@ -71,5 +71,11 @@ const centres=readFileSync(new URL('../src/MarketplaceCentres.tsx',import.meta.u
 assert.match(centres,/Available stock quantity/)
 assert.match(centres,/whole-number stock quantity/)
 assert.match(centres,/inventory_quantity:listingKind==='product'\?inventory:null/)
-console.log('Marketplace standalone, TIKORA injection, account-centre, inventory, audited admin, logistics and least-privilege safeguards passed.')
+const marketCenter=readFileSync(new URL('../src/MarketCenter.tsx',import.meta.url),'utf8')
+assert.match(marketCenter,/tab==='shipments'/)
+assert.match(marketCenter,/tab==='refunds'/)
+assert.match(marketCenter,/tab==='commissions'/)
+assert.match(marketCenter,/marketplace_refund_requests/)
+assert.match(marketCenter,/marketplace_shipments/)
+console.log('Marketplace standalone, TIKORA injection, account-centre, inventory, audited admin, finance, logistics and least-privilege safeguards passed.')
 
