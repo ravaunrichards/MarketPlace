@@ -13,7 +13,7 @@
 - Buyer Centre and Seller Centre are separate account experiences under one authenticated TIKORA identity; active mode is stored per Marketplace profile and cannot be set to administrator.
 - Buyer shipping addresses are private to the buyer under RLS.
 - Seller onboarding is a reviewed application; approval provisions the storefront and owner membership through a trusted administrator-only transaction.
-- Platform administrator authority is derived only from trusted JWT `app_metadata`, never a user-editable profile field.
+- Platform administrator authority reuses the existing TIKORA `is_tikora_admin()` authorization helper and `tikora_admins` records; Marketplace does not create a parallel admin identity or trust user-editable metadata.
 - Marketplace administrators have RLS-gated visibility and listing/store moderation access across all Marketplace tenants; payment and order settlement remain server-controlled.
 - Market Center includes administrator seller-application review; administrative preview is explicitly non-impersonating.
 - PostgreSQL CI applies all migrations and tests public catalog visibility, seller moderation boundaries, cart increments, unavailable listings, quantity bounds and anonymous function denial.

@@ -1,8 +1,7 @@
 -- 003: Buyer and seller account centres, addresses, onboarding and operations.
 create or replace function public.marketplace_is_admin()
 returns boolean language sql stable security invoker set search_path=''
-as $ select auth.uid() is not null and (coalesce(auth.jwt()->'app_metadata'->>'marketplace_admin','false')='true'
- or coalesce(auth.jwt()->'app_metadata'->>'role','') in ('platform_admin','super_admin')) $;
+as $admin$ select auth.uid() is not null and public.is_tikora_admin() $admin$;
 revoke all on function public.marketplace_is_admin() from public,anon;
 grant execute on function public.marketplace_is_admin() to authenticated;
 

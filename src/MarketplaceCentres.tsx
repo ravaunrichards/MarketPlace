@@ -16,8 +16,9 @@ export default function MarketplaceCentres(){
  async function load(){
   if(!supabase){setReady(true);return}
   const {data}=await supabase.auth.getUser();if(!data.user){setReady(true);setMessage('Sign in with your TIKORA account to manage Marketplace.');return}
-  const uid=data.user.id;setUserId(uid);const meta=data.user.app_metadata??{}
-  const isAdmin=meta.marketplace_admin===true||['platform_admin','super_admin'].includes(String(meta.role??''));setAdmin(isAdmin)
+  const uid=data.user.id;setUserId(uid)
+  const {data:adminCheck}=await supabase.rpc('is_tikora_admin')
+  const isAdmin=adminCheck===true;setAdmin(isAdmin)
   const [p,s,a,ad]=await Promise.all([
    supabase.from('marketplace_profiles').select('active_mode').eq('user_id',uid).maybeSingle(),
    supabase.from('marketplace_stores').select('id,display_name,slug,status,currency_code').eq('owner_user_id',uid),
