@@ -24,6 +24,7 @@ do $$ declare v_id uuid; v_result jsonb; begin
  if v_result->>'status'<>'approved' or v_result->>'store_id' is null then raise exception 'Trusted seller approval did not provision store'; end if;
  if not exists(select 1 from public.marketplace_stores where slug='approved-ci-store' and status='active') then raise exception 'Approved application did not activate storefront'; end if;
  if not exists(select 1 from public.marketplace_store_members where user_id='11111111-1111-4111-8111-111111111111' and role='owner') then raise exception 'Store owner membership missing'; end if;
+ if (select count(*) from public.marketplace_stores where slug='approved-ci-store')<>1 then raise exception 'Marketplace admin cannot inspect provisioned storefront'; end if;
 end $$;
 reset role;
 do $$ begin

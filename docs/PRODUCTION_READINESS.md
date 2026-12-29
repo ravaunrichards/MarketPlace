@@ -14,6 +14,7 @@
 - Buyer shipping addresses are private to the buyer under RLS.
 - Seller onboarding is a reviewed application; approval provisions the storefront and owner membership through a trusted administrator-only transaction.
 - Platform administrator authority is derived only from trusted JWT `app_metadata`, never a user-editable profile field.
+- Marketplace administrators have RLS-gated visibility and listing/store moderation access across all Marketplace tenants; payment and order settlement remain server-controlled.
 - Market Center includes administrator seller-application review; administrative preview is explicitly non-impersonating.
 - PostgreSQL CI applies all migrations and tests public catalog visibility, seller moderation boundaries, cart increments, unavailable listings, quantity bounds and anonymous function denial.
 
