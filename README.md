@@ -36,9 +36,11 @@ TIKORA Marketplace is the standalone global commerce product integrated into the
 - Use auditable state transitions for orders, returns, disputes, refunds and payouts.
 - Protect against duplicate order creation and webhook replay.
 - Provide accessible, responsive, keyboard-operable interfaces.
-- Add migrations in the repository's agreed sequential naming convention only after schema ownership and integration boundaries are approved.
-- CI must cover type checking, unit tests, security checks, migration validation and production build.
+- Add migrations in the repository's sequential naming convention.
+- CI applies every migration to PostgreSQL, exercises RLS and cart behavior, runs schema safety tests, type-checks and builds the application.
 
 ## Current repository status
 
-This repository now includes a responsive Marketplace web experience, optional Supabase catalog reads, and an additive initial schema for stores, listings, carts, orders and order items. PostgreSQL CI applies the migration and exercises public catalog visibility and seller moderation boundaries. The storefront uses clearly labelled sample listings when Supabase is not configured. Persistent cart UX, trusted checkout, payment processing, seller onboarding, shipping, seller payouts, moderation/admin workflows and verified cross-domain TIKORA SSO are not yet implemented. The interface must not be used to accept real orders or payments. See docs/PRODUCTION_READINESS.md for the current deployment gates.
+This repository includes a responsive Marketplace discovery experience, optional Supabase catalog reads, an additive schema for stores/listings/carts/orders, and a persistent authenticated buyer basket. The basket uses a SECURITY INVOKER database function, atomic quantity increments, row-level security, and active-store/listing checks. CI applies all migrations and exercises the cart function against PostgreSQL.
+
+The storefront uses clearly labelled sample listings when Supabase is not configured. Trusted checkout, payment processing, stock reservation, seller onboarding, shipping, seller payouts, returns/refunds, moderation/admin workflows, full buyer/seller account screens and verified cross-domain TIKORA SSO are not implemented. Do not accept real orders or payments. See docs/PRODUCTION_READINESS.md for current deployment gates.
