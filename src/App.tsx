@@ -20,7 +20,13 @@ type MarketplaceListing = {
   price_minor: number
   marketplace_stores: { display_name: string } | { display_name: string }[] | null
 }
-type CartItem = { quantity: number }
+type CartListing = {
+  title: string
+  price_minor: number
+  currency_code: string
+  marketplace_stores: { display_name: string } | { display_name: string }[] | null
+}
+type CartLine = { id: string; listing_id: string; quantity: number; marketplace_listings: CartListing | CartListing[] | null }
 
 const sampleProducts: Product[] = [
   { id: 1, name: 'Studio Wireless Headphones', category: 'Electronics', seller: 'Northstar Audio', price: 129, currency: 'USD', badge: 'Sample', gradient: 'violet', symbol: '◖))' },
@@ -33,6 +39,7 @@ const sampleProducts: Product[] = [
 const categories = ['All', 'Electronics', 'Fashion', 'Home', 'Sports', 'Beauty']
 const gradients = ['violet', 'sand', 'rose', 'mint', 'blue', 'leaf']
 const symbols = ['◖))', '▤', '◒', '⌁', '☼', '✳']
+const currencyAmount = (minor: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / (10 ** (new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2)))
 
 export default function App() {
   const [query, setQuery] = useState('')
@@ -42,6 +49,49 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>(sampleProducts)
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [catalogMessage, setCatalogMessage] = useState(isSupabaseConfigured ? 'Loading live listings…' : 'Preview catalogue — sample listings only.')
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cartLines, setCartLines] = useState<CartLine[]>([])
+  const [cartLoading, setCartLoading] = useState(false)
+  const [cartError, setCartError] = useState('')
+  const [cartBusy, setCartBusy] = useState<string | null>(null)
+
+  async function refreshCart() {
+    if (!supabase) return
+    setCartLoading(true)
+    setCartError('')
+    const { data: authData, error: authError } = await supabase.auth.getUser()
+    if (authError || !authData.user) {
+      setCartLines([])
+      setCartCount(0)
+      setCartError('Sign in to view your saved Marketplace basket.')
+      setCartLoading(false)
+      return
+    }
+    const { data: cart, error: cartErrorResult } = await supabase.from('marketplace_carts')
+      .select('id').eq('status', 'active').maybeSingle()
+    if (cartErrorResult) {
+      setCartError('Your basket could not be loaded. Please try again.')
+      setCartLoading(false)
+      return
+    }
+    if (!cart) {
+      setCartLines([])
+      setCartCount(0)
+      setCartLoading(false)
+      return
+    }
+    const { data: items, error } = await supabase.from('marketplace_cart_items')
+      .select('id,listing_id,quantity,marketplace_listings(title,price_minor,currency_code,marketplace_stores(display_name))')
+      .eq('cart_id', cart.id).returns<CartLine[]>()
+    if (error) {
+      setCartError('Your basket could not be loaded. Please try again.')
+    } else {
+      const validItems = items ?? []
+      setCartLines(validItems)
+      setCartCount(validItems.reduce((total, item) => total + item.quantity, 0))
+    }
+    setCartLoading(false)
+  }
 
   useEffect(() => {
     let active = true
@@ -58,8 +108,9 @@ export default function App() {
       } else {
         const rows = (data ?? []).map((item, index) => {
           const store = Array.isArray(item.marketplace_stores) ? item.marketplace_stores[0] : item.marketplace_stores
+          const fractionDigits = new Intl.NumberFormat('en-US', { style: 'currency', currency: item.currency_code }).resolvedOptions().maximumFractionDigits ?? 2
           return { id: item.id, name: item.title, category: item.category, seller: store?.display_name ?? 'Marketplace seller',
-            price: item.price_minor / (10 ** (new Intl.NumberFormat('en-US', { style: 'currency', currency: item.currency_code }).resolvedOptions().maximumFractionDigits ?? 2)), currency: item.currency_code, badge: 'Active listing',
+            price: item.price_minor / (10 ** fractionDigits), currency: item.currency_code, badge: 'Active listing',
             gradient: gradients[index % gradients.length], symbol: symbols[index % symbols.length] }
         })
         setProducts(rows)
@@ -72,26 +123,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    let active = true
-    async function loadCart() {
-      if (!supabase) return
-      const { data: authData } = await supabase.auth.getUser()
-      if (!active || !authData.user) return
-      const { data: cart, error: cartError } = await supabase.from('marketplace_carts')
-        .select('id').eq('status', 'active').maybeSingle()
-      if (!active || cartError || !cart) return
-      const { data: items, error } = await supabase.from('marketplace_cart_items')
-        .select('quantity').eq('cart_id', cart.id).returns<CartItem[]>()
-      if (!active || error) return
-      setCartCount((items ?? []).reduce((total, item) => total + item.quantity, 0))
-    }
-    void loadCart()
-    return () => { active = false }
+    if (isSupabaseConfigured) void refreshCart()
   }, [])
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === 'All' || product.category.toLowerCase() === category.toLowerCase()
-    const text = `${product.name} ${product.seller} ${product.category}`.toLowerCase()
+    const text = \`\${product.name} \${product.seller} \${product.category}\`.toLowerCase()
     return matchesCategory && text.includes(query.trim().toLowerCase())
   }), [category, products, query])
 
@@ -112,13 +149,41 @@ export default function App() {
         setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : 'We could not update your basket. Please try again.')
         return
       }
-      setCartCount((count) => count + 1)
-      setNotice(product ? `${product.name} added to your basket.` : 'Added to your basket.')
+      await refreshCart()
+      setNotice(product ? \`\${product.name} added to your basket.\` : 'Added to your basket.')
       return
     }
     setCartCount((count) => count + 1)
-    setNotice(product ? `${product.name} added to your preview basket. Checkout is not enabled.` : 'Added to preview basket.')
+    setNotice(product ? \`\${product.name} added to your preview basket. Checkout is not enabled.\` : 'Added to preview basket.')
   }
+
+  async function changeQuantity(line: CartLine, quantity: number) {
+    if (!supabase || quantity < 1 || quantity > 999) return
+    setCartBusy(line.id)
+    const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
+    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
+    await refreshCart()
+    setCartBusy(null)
+  }
+
+  async function removeLine(line: CartLine) {
+    if (!supabase) return
+    setCartBusy(line.id)
+    const { error } = await supabase.from('marketplace_cart_items').delete().eq('id', line.id)
+    if (error) setCartError('This item could not be removed. Please refresh and try again.')
+    await refreshCart()
+    setCartBusy(null)
+  }
+
+  const cartSubtotals = useMemo(() => {
+    const totals = new Map<string, number>()
+    for (const line of cartLines) {
+      const listing = Array.isArray(line.marketplace_listings) ? line.marketplace_listings[0] : line.marketplace_listings
+      if (!listing) continue
+      totals.set(listing.currency_code, (totals.get(listing.currency_code) ?? 0) + listing.price_minor * line.quantity)
+    }
+    return [...totals.entries()]
+  }, [cartLines])
 
   return (
     <div className="app-shell">
@@ -126,7 +191,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="/" aria-label="TIKORA Marketplace home"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a>
         <label className="searchbox"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, stores and more" aria-label="Search products and stores" /></label>
-        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => setNotice(isSupabaseConfigured ? `Your basket contains ${cartCount} item(s). Secure checkout is not available yet.` : `Preview basket contains ${cartCount} sample item(s). Checkout is not enabled.`)}>Bag <span>{cartCount}</span></button></nav>
+        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={\`Basket with \${cartCount} items\`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
       </header>
       <main>
         <section className="hero">
@@ -135,14 +200,37 @@ export default function App() {
         </section>
         <section className="trust-strip" aria-label="Marketplace principles"><div><span>✦</span><p><strong>Made for discovery</strong><small>Products and services in one place</small></p></div><div><span>◎</span><p><strong>Seller-first commerce</strong><small>Built for businesses of every size</small></p></div><div><span>↗</span><p><strong>Designed to go global</strong><small>Local experiences, worldwide ambition</small></p></div></section>
         <section className="catalog" id="discover">
-          <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Discover something new</h2><p>{catalogMessage}</p></div><span className="result-count">{loading ? 'Loading…' : `${visibleProducts.length} items`}</span></div>
+          <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Discover something new</h2><p>{catalogMessage}</p></div><span className="result-count">{loading ? 'Loading…' : \`\${visibleProducts.length} items\`}</span></div>
           <div className="category-row" aria-label="Filter by category">{categories.map((item) => <button key={item} type="button" className={category === item ? 'category active' : 'category'} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>)}</div>
           {notice && <p className="notice" role="status">{notice}</p>}
-          <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={`product-art ${product.gradient}`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={`Save ${product.name} (not enabled)`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
+          <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={\`product-art \${product.gradient}\`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={\`Save \${product.name} (not enabled)\`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
         <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#discover">Seller onboarding is coming soon ↗</a></section>
       </main>
+      {cartOpen && <div className="cart-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
+        <section className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+          <div className="cart-header"><div><span className="eyebrow">YOUR SHOPPING</span><h2 id="cart-title">Your basket <span>{cartCount}</span></h2></div><button type="button" className="cart-close" aria-label="Close basket" onClick={() => setCartOpen(false)}>×</button></div>
+          {!isSupabaseConfigured ? <div className="cart-empty"><h3>Preview basket</h3><p>Items added in preview mode are temporary. Sign-in and secure checkout are not enabled in this preview.</p></div> :
+            cartLoading ? <p className="cart-feedback">Loading your saved basket…</p> :
+            cartError ? <p className="cart-feedback" role="status">{cartError}</p> :
+            cartLines.length === 0 ? <div className="cart-empty"><h3>Your basket is waiting</h3><p>Explore the marketplace and add something you love.</p><button type="button" onClick={() => setCartOpen(false)}>Continue discovering</button></div> :
+            <div className="cart-content">
+              <div className="cart-lines">{cartLines.map((line) => {
+                const listing = Array.isArray(line.marketplace_listings) ? line.marketplace_listings[0] : line.marketplace_listings
+                if (!listing) return null
+                const store = Array.isArray(listing.marketplace_stores) ? listing.marketplace_stores[0] : listing.marketplace_stores
+                return <article className="cart-line" key={line.id}>
+                  <div className="cart-line-art">T</div><div className="cart-line-info"><h3>{listing.title}</h3><p>{store?.display_name ?? 'Marketplace seller'}</p><strong>{currencyAmount(listing.price_minor, listing.currency_code)}</strong>
+                    <div className="quantity-control"><button type="button" aria-label={\`Decrease \${listing.title} quantity\`} disabled={cartBusy === line.id || line.quantity <= 1} onClick={() => void changeQuantity(line, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={\`Increase \${listing.title} quantity\`} disabled={cartBusy === line.id || line.quantity >= 999} onClick={() => void changeQuantity(line, line.quantity + 1)}>+</button><button type="button" className="remove-line" disabled={cartBusy === line.id} onClick={() => void removeLine(line)}>Remove</button></div>
+                  </div><strong className="cart-line-total">{currencyAmount(listing.price_minor * line.quantity, listing.currency_code)}</strong>
+                </article>
+              })}</div>
+              <div className="cart-summary"><span>Estimated subtotal</span>{cartSubtotals.map(([currency, total]) => <strong key={currency}>{currencyAmount(total, currency)}</strong>)}<p>Shipping, taxes and final totals are calculated at secure checkout. Checkout is not available yet.</p><button type="button" disabled>Checkout coming soon</button></div>
+            </div>}
+          <p className="cart-disclaimer">Adding items does not reserve inventory or create an order.</p>
+        </section>
+      </div>}
       <footer><a className="brand footer-brand" href="/"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a><span>© 2026 TIKORA Marketplace · Early access</span><span className="preview-label">No live checkout or payment processing</span></footer>
     </div>
   )
