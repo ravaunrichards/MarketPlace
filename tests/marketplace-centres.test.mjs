@@ -87,5 +87,6 @@ assert.match(marketCenter,/marketplace_refund_requests/)
 assert.match(marketCenter,/marketplace_shipments/)
 const marketplaceApp=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
 assert.match(marketplaceApp,/quantity > 99/)
+assert.match(marketplaceApp,/remaining available stock/)
 console.log('Marketplace standalone, TIKORA injection, account-centre, inventory, audited admin, finance, logistics and least-privilege safeguards passed.')
 
