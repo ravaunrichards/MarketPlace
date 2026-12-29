@@ -23,7 +23,7 @@ export default function MarketCenter(){
  async function load(){
   if(!supabase)return
   setError('')
-  const [pendingSellers,activeStores,draftListings,activeListings,orderCount,openDisputes,pendingReturns,pendingPayouts,listingRows,orderRows,disputeRows,payoutRows,merchantRow,providerRows,shippingRows]=await Promise.all([
+  const [pendingSellers,activeStores,draftListings,activeListings,orderCount,openDisputes,pendingReturns,pendingPayouts,listingRows,orderRows,disputeRows,returnRows,payoutRows,merchantRow,providerRows,shippingRows]=await Promise.all([
    supabase.from('marketplace_seller_applications').select('id',{count:'exact',head:true}).in('status',['pending','needs_information']),
    supabase.from('marketplace_stores').select('id',{count:'exact',head:true}).eq('status','active'),
    supabase.from('marketplace_listings').select('id',{count:'exact',head:true}).eq('status','draft'),
