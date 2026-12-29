@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
+import MarketplaceCentres from './MarketplaceCentres'
 
 type Product = {
   id: string | number
@@ -207,6 +208,7 @@ export default function App() {
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
         <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#discover">Seller onboarding is coming soon ↗</a></section>
+        <MarketplaceCentres />
       </main>
       {cartOpen && <div className="cart-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
         <section className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">

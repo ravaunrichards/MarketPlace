@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+type Mode='buyer'|'seller'
+type Address={id:string;recipient_name:string;phone:string;address_line1:string;address_line2:string;city:string;parish_region:string;postal_code:string;country_code:string;is_default:boolean}
+type Store={id:string;display_name:string;slug:string;status:string;currency_code:string}
+type Application={id:string;store_name:string;status:string;reviewer_note:string}
+export default function MarketplaceCentres(){
+ const [mode,setMode]=useState<Mode>('buyer'),[admin,setAdmin]=useState(false),[preview,setPreview]=useState<Mode>('buyer')
+ const [userId,setUserId]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState('')
+ const [stores,setStores]=useState<Store[]>([]),[application,setApplication]=useState<Application|null>(null),[addresses,setAddresses]=useState<Address[]>([])
+ const [storeName,setStoreName]=useState(''),[storeSlug,setStoreSlug]=useState(''),[businessType,setBusinessType]=useState('individual'),[country,setCountry]=useState('JM')
+ const [addr,setAddr]=useState({recipient_name:'',phone:'',address_line1:'',address_line2:'',city:'',parish_region:'',postal_code:'',country_code:'JM'})
+ async function load(){
+  if(!supabase){setReady(true);return}
+  const {data}=await supabase.auth.getUser();if(!data.user){setReady(true);setMessage('Sign in with your TIKORA account to manage Marketplace.');return}
+  const uid=data.user.id;setUserId(uid);const meta=data.user.app_metadata??{}
+  const isAdmin=meta.marketplace_admin===true||['platform_admin','super_admin'].includes(String(meta.role??''));setAdmin(isAdmin)
+  const [p,s,a,ad]=await Promise.all([
+   supabase.from('marketplace_profiles').select('active_mode').eq('user_id',uid).maybeSingle(),
+   supabase.from('marketplace_stores').select('id,display_name,slug,status,currency_code').eq('owner_user_id',uid),
+   supabase.from('marketplace_seller_applications').select('id,store_name,status,reviewer_note').eq('applicant_user_id',uid).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+   supabase.from('marketplace_buyer_addresses').select('*').eq('buyer_user_id',uid).order('is_default',{ascending:false})
+  ])
+  setMode(p.data?.active_mode==='seller'?'seller':'buyer');setStores((s.data??[]) as Store[]);setApplication(a.data as Application|null);setAddresses((ad.data??[]) as Address[]);setReady(true)
+ }
+ useEffect(()=>{void load();if(!supabase)return;const {data}=supabase.auth.onAuthStateChange(()=>{void load()});return()=>data.subscription.unsubscribe()},[])
+ async function switchMode(next:Mode){
+  if(!supabase||!userId){setMessage('Sign in to switch Marketplace modes.');return}
+  if(next==='seller'&&!stores.some(s=>s.status==='active')){setMessage('Seller mode unlocks after your seller application is approved and your store is activated.');return}
+  const {error}=await supabase.from('marketplace_profiles').upsert({user_id:userId,active_mode:next},{onConflict:'user_id'})
+  if(error){setMessage('Mode could not be changed. Please try again.');return}setMode(next);setMessage(next==='seller'?'Seller Centre activated.':'Buyer experience activated.')
+ }
+ async function apply(event:React.FormEvent){
+  event.preventDefault();if(!supabase||!userId)return
+  const {error}=await supabase.from('marketplace_seller_applications').insert({applicant_user_id:userId,store_name:storeName.trim(),store_slug:storeSlug.trim().toLowerCase(),business_type:businessType,country_code:country,description:''})
+  if(error){setMessage(error.code==='23505'?'You already have an application awaiting review.':'Application failed. Check the store name and URL.');return}
+  setMessage('Seller application submitted for administrator review.');setStoreName('');setStoreSlug('');await load()
+ }
+ async function saveAddress(event:React.FormEvent){
+  event.preventDefault();if(!supabase||!userId)return
+  const {error}=await supabase.from('marketplace_buyer_addresses').insert({...addr,buyer_user_id:userId,is_default:addresses.length===0})
+  if(error){setMessage('Address could not be saved. Check required fields.');return}
+  setAddr({recipient_name:'',phone:'',address_line1:'',address_line2:'',city:'',parish_region:'',postal_code:'',country_code:'JM'});setMessage('Shipping address saved.');await load()
+ }
+ async function removeAddress(id:string){if(!supabase)return;const {error}=await supabase.from('marketplace_buyer_addresses').delete().eq('id',id);setMessage(error?'Address could not be removed.':'Address removed.');await load()}
+ if(!ready)return <section className="centres-shell"><p>Loading Marketplace account…</p></section>
+ if(!isSupabaseConfigured||!userId)return <section className="centres-shell"><div className="centres-intro"><span className="eyebrow">YOUR MARKETPLACE ACCOUNT</span><h2>Buyer and seller, one TIKORA account.</h2><p>{!isSupabaseConfigured?'Account controls appear when the approved TIKORA Supabase connection is configured.':message}</p></div></section>
+ const view=admin?preview:mode
+ return <section className="centres-shell" aria-label="Marketplace account centre">
+  <div className="centres-heading"><div><span className="eyebrow">TIKORA MARKETPLACE</span><h2>{admin?'Marketplace Admin Centre':mode==='buyer'?'Buyer Centre':'Seller Centre'}</h2><p>One TIKORA identity, separate experiences and secure permissions.</p></div>
+   <div className="mode-switch"><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} disabled={!stores.some(s=>s.status==='active')} onClick={()=>void switchMode('seller')}>Seller</button>{admin&&<button className="admin-mode" onClick={()=>setPreview('buyer')}>Admin</button>}</div>
+  </div>
+  {message&&<p className="centre-notice" role="status">{message}</p>}
+  {admin&&<div className="admin-tools"><strong>Administrator interface switching</strong><div><button onClick={()=>setPreview('buyer')}>View Buyer Interface</button><button onClick={()=>setPreview('seller')}>View Seller Interface</button></div><p>Safe preview only: this does not impersonate a customer, access private user data, or bypass authorization.</p></div>}
+  {view==='buyer'?<div className="centre-grid">
+   <article className="centre-card"><span className="eyebrow">BUYER ACCOUNT</span><h3>Shipping addresses</h3><p>Save multiple delivery addresses for faster checkout.</p>
+    <form className="centre-form" onSubmit={saveAddress}>
+     <input required placeholder="Recipient name" value={addr.recipient_name} onChange={e=>setAddr({...addr,recipient_name:e.target.value})}/><input required placeholder="Phone number" value={addr.phone} onChange={e=>setAddr({...addr,phone:e.target.value})}/>
+     <input required placeholder="Address line 1" value={addr.address_line1} onChange={e=>setAddr({...addr,address_line1:e.target.value})}/><input placeholder="Address line 2 (optional)" value={addr.address_line2} onChange={e=>setAddr({...addr,address_line2:e.target.value})}/>
+     <div className="centre-form-row"><input required placeholder="City / town" value={addr.city} onChange={e=>setAddr({...addr,city:e.target.value})}/><input placeholder="Parish / region" value={addr.parish_region} onChange={e=>setAddr({...addr,parish_region:e.target.value})}/></div>
+     <div className="centre-form-row"><input placeholder="Postal code" value={addr.postal_code} onChange={e=>setAddr({...addr,postal_code:e.target.value})}/><input required maxLength={2} placeholder="Country code" value={addr.country_code} onChange={e=>setAddr({...addr,country_code:e.target.value.toUpperCase()})}/></div>
+     <button className="centre-primary">Save shipping address</button>
+    </form><div className="saved-addresses">{addresses.map(a=><div key={a.id}><span><strong>{a.recipient_name}{a.is_default?' · Default':''}</strong><small>{a.address_line1}, {a.city}, {a.country_code}</small></span><button onClick={()=>void removeAddress(a.id)}>Remove</button></div>)}</div>
+   </article>
+   <article className="centre-card"><span className="eyebrow">SHOPPING TOOLS</span><h3>Your buyer workspace</h3><ul><li>Browse products, goods and services.</li><li>Manage your saved basket and delivery addresses.</li><li>Review order history and fulfilment tracking.</li><li>Request returns and open order disputes.</li><li>Manage wishlists and verified-purchase reviews.</li></ul><p className="centre-muted">Checkout, payments, refunds and shipping labels remain disabled until trusted server workflows and provider integrations are verified.</p></article>
+  </div>:<div className="centre-grid">
+   <article className="centre-card"><span className="eyebrow">SELLER CENTRE</span><h3>Your storefronts</h3>{stores.length?stores.map(s=><div className="store-row" key={s.id}><strong>{s.display_name}</strong><span>{s.slug} · {s.status}</span><small>{s.currency_code}</small></div>):<p>No active seller stores are connected to this account.</p>}</article>
+   <article className="centre-card"><span className="eyebrow">SELLER ONBOARDING</span><h3>Apply to open a store</h3>{application?<p>Your application for <strong>{application.store_name}</strong> is <strong>{application.status}</strong>. {application.reviewer_note}</p>:<form className="centre-form" onSubmit={apply}><input required minLength={2} maxLength={120} placeholder="Store or business name" value={storeName} onChange={e=>setStoreName(e.target.value)}/><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="store-url (lowercase)" value={storeSlug} onChange={e=>setStoreSlug(e.target.value)}/><select value={businessType} onChange={e=>setBusinessType(e.target.value)}><option value="individual">Individual seller</option><option value="business">Registered business</option></select><input required maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} placeholder="Country code"/><button className="centre-primary">Submit seller application</button></form>}<p className="centre-muted">Store approval and activation require the authorized provisioning workflow.</p></article>
+  </div>}
+  {admin&&<div className="market-admin"><span className="eyebrow">MARKET CENTER</span><h3>Marketplace operations</h3><div className="admin-grid">{[['Buyers','Accounts, addresses and order support'],['Sellers','Applications, verification and permissions'],['Catalog','Product and service listing moderation'],['Orders','Vendor fulfilment and disputes'],['Payments','Merchant configuration, commissions and payouts'],['Shipping','Delivery zones, rates and tracking'],['Audit','Administrative actions and access control']].map(([h,p])=><div key={h}><strong>{h}</strong><p>{p}</p></div>)}</div></div>}
+ </section>
+}
