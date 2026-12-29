@@ -36,7 +36,11 @@ begin
   insert into public.marketplace_listings(store_id,status,title,slug,category,price_minor)
   values ('22222222-2222-4222-8222-222222222222','draft','Seller Draft','seller-draft','General',500);
 
-  update public.marketplace_listings set status='active' where slug='seller-draft';
+  begin
+    update public.marketplace_listings set status='active' where slug='seller-draft';
+  exception when insufficient_privilege then
+    null;
+  end;
   select status into listing_status from public.marketplace_listings where slug='seller-draft';
   if listing_status <> 'draft' then
     raise exception 'Seller unexpectedly published a listing without moderation';
