@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import MarketplaceCentres from './MarketplaceCentres'
+export { setMarketplaceSupabaseClient } from './lib/supabase'
+export type MarketplaceInitialScreen = 'marketplace' | 'buyer-centre' | 'seller-centre'
+type MarketplaceAppProps = { screen?: MarketplaceInitialScreen }
 
 type Product = {
   id: string | number
@@ -42,7 +45,7 @@ const gradients = ['violet', 'sand', 'rose', 'mint', 'blue', 'leaf']
 const symbols = ['◖))', '▤', '◒', '⌁', '☼', '✳']
 const currencyAmount = (minor: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / (10 ** (new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2)))
 
-export default function App() {
+export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [cartCount, setCartCount] = useState(0)
@@ -187,14 +190,15 @@ export default function App() {
   }, [cartLines])
 
   return (
-    <div className="app-shell">
+    <div className="marketplace-app-shell">
       <div className="announcement">A world of discovery, all in one marketplace <span>Explore the new way to shop ↗</span></div>
       <header className="topbar">
         <a className="brand" href="/" aria-label="TIKORA Marketplace home"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a>
         <label className="searchbox"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, stores and more" aria-label="Search products and stores" /></label>
-        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
+        <nav className="top-actions" aria-label="Main navigation">{screen==='marketplace'?<><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a></>:<a href="#seller-centre">Account Centre</a>}<button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
       </header>
       <main>
+        {screen==='marketplace' && <>
         <section className="hero">
           <div className="hero-copy"><span className="eyebrow">THE WORLD, WITHIN REACH</span><h1>Good finds.<br /><em>Great possibilities.</em></h1><p>Explore distinctive products, independent brands and everyday essentials from sellers around the world.</p><a className="primary-cta" href="#discover">Explore marketplace <span>↗</span></a><div className="hero-footnote">One destination. Countless discoveries.</div></div>
           <div className="hero-art" aria-label="Abstract marketplace collection artwork"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="hero-orb orb-a">✳</div><div className="hero-orb orb-b">◒</div><div className="hero-orb orb-c">⌁</div><div className="hero-caption">DISCOVER<br /><strong>WHAT'S NEXT</strong></div><div className="hero-index">01 / 06</div></div>
@@ -208,7 +212,8 @@ export default function App() {
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
         <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#seller-centre">Open Seller Centre ↗</a></section>
-        <MarketplaceCentres />
+        </>}
+        <MarketplaceCentres initialMode={screen==='buyer-centre'?'buyer':screen==='seller-centre'?'seller':undefined} />
       </main>
       {cartOpen && <div className="cart-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
         <section className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">

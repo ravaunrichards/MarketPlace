@@ -9,7 +9,7 @@ type Application={id:string;store_name:string;status:string;reviewer_note:string
 type SellerListing={id:string;title:string;kind:string;category:string;status:string;price_minor:number;currency_code:string;created_at:string}
 type BuyerOrder={id:string;status:string;currency_code:string;total_minor:number;created_at:string}
 export default function MarketplaceCentres(){
- const [mode,setMode]=useState<Mode>('buyer'),[admin,setAdmin]=useState(false),[preview,setPreview]=useState<Mode>('buyer')
+ const [mode,setMode]=useState<Mode>('buyer'),[admin,setAdmin]=useState(false),[preview,setPreview]=useState<Mode>(initialMode??'buyer')
  const [userId,setUserId]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState('')
  const [stores,setStores]=useState<Store[]>([]),[application,setApplication]=useState<Application|null>(null),[addresses,setAddresses]=useState<Address[]>([]),[sellerListings,setSellerListings]=useState<SellerListing[]>([]),[buyerOrders,setBuyerOrders]=useState<BuyerOrder[]>([])
  const [storeName,setStoreName]=useState(''),[storeSlug,setStoreSlug]=useState(''),[businessType,setBusinessType]=useState('individual'),[country,setCountry]=useState('JM')
@@ -29,7 +29,10 @@ export default function MarketplaceCentres(){
    supabase.from('marketplace_orders').select('id,status,currency_code,total_minor,created_at').eq('buyer_user_id',uid).order('created_at',{ascending:false}).limit(30)
   ])
   const ownedStores=(s.data??[]) as Store[]
-  setMode(p.data?.active_mode==='seller'?'seller':'buyer');setStores(ownedStores);setApplication(a.data as Application|null);setAddresses((ad.data??[]) as Address[]);setBuyerOrders((orders.data??[]) as BuyerOrder[])
+  const selectedMode=!isAdmin&&initialMode?initialMode:(p.data?.active_mode==='seller'?'seller':'buyer')
+  setMode(selectedMode)
+  if(!isAdmin&&initialMode&&p.data?.active_mode!==initialMode){const {error:modeError}=await supabase.from('marketplace_profiles').upsert({user_id:uid,active_mode:initialMode},{onConflict:'user_id'});if(modeError)setMessage('The Marketplace view opened, but the active mode could not be saved.')}
+  setStores(ownedStores);setApplication(a.data as Application|null);setAddresses((ad.data??[]) as Address[]);setBuyerOrders((orders.data??[]) as BuyerOrder[])
   if(ownedStores.length){const {data:ownedListings}=await supabase.from('marketplace_listings').select('id,title,kind,category,status,price_minor,currency_code,created_at').in('store_id',ownedStores.map(x=>x.id)).order('created_at',{ascending:false}).limit(100);setSellerListings((ownedListings??[]) as SellerListing[])}else setSellerListings([])
   setReady(true)
  }
