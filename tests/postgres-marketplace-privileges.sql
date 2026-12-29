@@ -12,6 +12,8 @@ begin
  if has_column_privilege('authenticated','public.marketplace_stores','status','UPDATE') then raise exception 'Browser users must not directly change store approval status'; end if;
  if not has_column_privilege('authenticated','public.marketplace_stores','display_name','UPDATE') then raise exception 'Seller storefront profile editing must remain available'; end if;
  if has_function_privilege('anon','public.marketplace_admin_moderate_listing(uuid,text,text)','EXECUTE') then raise exception 'Anonymous users must not invoke listing moderation'; end if;
+ if has_function_privilege('anon','public.marketplace_admin_set_store_status(uuid,text,text)','EXECUTE') then raise exception 'Anonymous users must not change storefront status'; end if;
+ if not has_function_privilege('authenticated','public.marketplace_admin_set_store_status(uuid,text,text)','EXECUTE') then raise exception 'Authenticated administrator storefront control wrapper missing'; end if;
  if not has_function_privilege('authenticated','public.marketplace_admin_moderate_listing(uuid,text,text)','EXECUTE') then raise exception 'Authenticated administrator RPC wrapper missing'; end if;
  select count(*),count(*) filter(where c.relrowsecurity) into v_count,v_rls
  from pg_class c join pg_namespace n on n.oid=c.relnamespace
