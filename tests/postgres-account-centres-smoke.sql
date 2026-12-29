@@ -12,7 +12,7 @@ do $$ begin
  begin
   insert into public.marketplace_profiles(user_id,active_mode) values('22222222-2222-4222-8222-222222222222','admin');
   raise exception 'User-created admin mode unexpectedly allowed';
- exception when check_violation then null; end;
+ exception when check_violation or insufficient_privilege then null; end;
 end $$;
 reset role;
 set role authenticated;
