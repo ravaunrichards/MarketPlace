@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AdminSellerQueue from './AdminSellerQueue'
 type Mode='buyer'|'seller'
@@ -32,13 +33,13 @@ export default function MarketplaceCentres(){
   const {error}=await supabase.from('marketplace_profiles').upsert({user_id:userId,active_mode:next},{onConflict:'user_id'})
   if(error){setMessage('Mode could not be changed. Please try again.');return}setMode(next);setMessage(next==='seller'?'Seller Centre activated.':'Buyer experience activated.')
  }
- async function apply(event:React.FormEvent){
+ async function apply(event:FormEvent){
   event.preventDefault();if(!supabase||!userId)return
   const {error}=await supabase.from('marketplace_seller_applications').insert({applicant_user_id:userId,store_name:storeName.trim(),store_slug:storeSlug.trim().toLowerCase(),business_type:businessType,country_code:country,description:''})
   if(error){setMessage(error.code==='23505'?'You already have an application awaiting review.':'Application failed. Check the store name and URL.');return}
   setMessage('Seller application submitted for administrator review.');setStoreName('');setStoreSlug('');await load()
  }
- async function createListing(event:React.FormEvent){
+ async function createListing(event:FormEvent){
   event.preventDefault();if(!supabase)return
   const store=stores.find(s=>s.status==='active');if(!store){setMessage('An active approved storefront is required.');return}
   const price=Number(listingPrice);if(!Number.isFinite(price)||price<0){setMessage('Enter a valid non-negative price.');return}
@@ -48,7 +49,7 @@ export default function MarketplaceCentres(){
   if(error){setMessage('Listing could not be saved. Check the title and try again.');return}
   setListingTitle('');setListingPrice('');setMessage('Draft listing saved. Marketplace moderation is required before buyers can purchase it.')
  }
- async function saveAddress(event:React.FormEvent){
+ async function saveAddress(event:FormEvent){
   event.preventDefault();if(!supabase||!userId)return
   const {error}=await supabase.from('marketplace_buyer_addresses').insert({...addr,buyer_user_id:userId,is_default:addresses.length===0})
   if(error){setMessage('Address could not be saved. Check required fields.');return}
