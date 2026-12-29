@@ -71,3 +71,34 @@
 
 .admin-queue{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff2b}.admin-queue h4{font:600 13px Manrope;margin:0 0 12px}.admin-queue>p{font-size:10px;color:#d0d8cd}
 .admin-application{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff20}.admin-application span{display:grid;gap:4px}.admin-application strong{font:600 11px Manrope}.admin-application small{font-size:9px;color:#c2cbc2}.admin-application>div{display:flex;gap:5px;flex-wrap:wrap}.admin-application button{border:1px solid #ffffff40;background:#ffffff10;color:#fff;border-radius:4px;padding:7px 9px;font-size:9px;cursor:pointer}.admin-application button:disabled{opacity:.5}@media(max-width:600px){.admin-application{align-items:flex-start;flex-direction:column}}
+
+/* Market Center operational controls */
+.market-center{margin-top:18px;padding:18px;background:#fff;color:#24332d;border-radius:7px}
+.market-center-head{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.market-center-head h3{font:700 22px Manrope;margin:7px 0}
+.market-center-head p,.market-help{font-size:10px;line-height:1.6;color:#788174}
+.market-center-head>button,.market-row-actions button{border:1px solid #dce2d8;background:#fff;color:#344337;border-radius:4px;padding:8px 10px;font:600 10px 'DM Sans';cursor:pointer}
+.market-center-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:18px 0;border-bottom:1px solid #e5e8df;padding-bottom:10px}
+.market-center-tabs button{border:0;border-radius:4px;background:#f1f3ed;color:#53604f;padding:9px 12px;font:600 10px 'DM Sans';cursor:pointer}
+.market-center-tabs button.active{background:#1b2935;color:#fff}
+.market-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.market-kpis article{display:grid;gap:8px;padding:13px;background:#f5f7f2;border:1px solid #e8ebe3;border-radius:5px}
+.market-kpis span{font-size:9px;color:#788174}.market-kpis strong{font:700 22px Manrope;color:#25352d}
+.market-admin-guidance{margin-top:15px;padding:15px;background:#eef2e9;border-radius:5px;color:#40513b}
+.market-admin-guidance strong{font:700 11px Manrope}.market-admin-guidance p{font-size:10px;line-height:1.6}
+.market-alert,.market-notice{padding:10px 12px;border-radius:4px;font-size:10px}.market-alert{background:#fff0ec;color:#8d4334}.market-notice{background:#edf4e8;color:#435a3c}
+.market-table-wrap{width:100%;overflow:auto;margin-top:12px}
+.market-table-wrap table{width:100%;border-collapse:collapse;font-size:10px;min-width:680px}
+.market-table-wrap th,.market-table-wrap td{padding:10px 9px;border-bottom:1px solid #e8ebe4;text-align:left;vertical-align:middle}
+.market-table-wrap th{color:#7b8677;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
+.market-table-wrap td strong,.market-table-wrap td small{display:block}.market-table-wrap td small{font-size:9px;color:#899288;margin-top:4px;max-width:240px;overflow-wrap:anywhere}
+.market-row-actions{display:flex;gap:5px;flex-wrap:wrap}.market-row-actions button{padding:6px 8px;font-size:9px}.market-row-actions button:disabled{opacity:.4;cursor:not-allowed}
+.market-table-wrap input{min-width:150px;max-width:210px;padding:7px;border:1px solid #dce2d8;border-radius:4px;font:10px 'DM Sans'}
+.market-status{display:inline-block;padding:4px 7px;border-radius:20px;background:#eef1eb;color:#596653;font-size:9px;text-transform:capitalize}
+.market-status.active,.market-status.delivered,.market-status.resolved,.market-status.paid{background:#e5f2e5;color:#416c42}
+.market-status.pending,.market-status.requested,.market-status.open,.market-status.processing{background:#fff1d9;color:#8a672e}
+.market-provider-list{display:grid;gap:8px;margin-top:12px}
+.market-provider-list>div{display:grid;gap:5px;padding:11px;background:#fff;border:1px solid #e2e7dd;border-radius:4px}
+.market-provider-list b{font:600 10px Manrope}.market-provider-list span,.market-provider-list small{font-size:9px;color:#788174}
+@media(max-width:760px){.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.market-center-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:460px){.market-kpis{grid-template-columns:1fr 1fr}.market-center{padding:12px}.market-center-tabs button{padding:8px 9px}}

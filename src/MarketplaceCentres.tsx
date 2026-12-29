@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
-import AdminSellerQueue from './AdminSellerQueue'
+import MarketCenter from './MarketCenter'
 type Mode='buyer'|'seller'
 type Address={id:string;recipient_name:string;phone:string;address_line1:string;address_line2:string;city:string;parish_region:string;postal_code:string;country_code:string;is_default:boolean}
 type Store={id:string;display_name:string;slug:string;status:string;currency_code:string}
@@ -61,7 +61,7 @@ export default function MarketplaceCentres(){
  const view=admin?preview:mode
  return <section className="centres-shell" aria-label="Marketplace account centre">
   <div className="centres-heading"><div><span className="eyebrow">TIKORA MARKETPLACE</span><h2>{admin?'Marketplace Admin Centre':mode==='buyer'?'Buyer Centre':'Seller Centre'}</h2><p>One TIKORA identity, separate experiences and secure permissions.</p></div>
-   <div className="mode-switch"><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} onClick={()=>void switchMode('seller')}>Seller</button>{admin&&<button className="admin-mode" onClick={()=>setPreview('buyer')}>Admin</button>}</div>
+   <div className="mode-switch">{!admin&&<><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} onClick={()=>void switchMode('seller')}>Seller</button></>}{admin&&<button className="admin-mode selected" onClick={()=>setPreview('buyer')}>Admin Centre</button>}</div>
   </div>
   {message&&<p className="centre-notice" role="status">{message}</p>}
   {admin&&<div className="admin-tools"><strong>Administrator interface switching</strong><div><button onClick={()=>setPreview('buyer')}>View Buyer Interface</button><button onClick={()=>setPreview('seller')}>View Seller Interface</button></div><p>Safe preview only: this does not impersonate a customer, access private user data, or bypass authorization.</p></div>}
@@ -81,7 +81,6 @@ export default function MarketplaceCentres(){
    <article className="centre-card"><span className="eyebrow">SELLER ONBOARDING</span><h3>Apply to open a store</h3>{application?<p>Your application for <strong>{application.store_name}</strong> is <strong>{application.status}</strong>. {application.reviewer_note}</p>:<form className="centre-form" onSubmit={apply}><input required minLength={2} maxLength={120} placeholder="Store or business name" value={storeName} onChange={e=>setStoreName(e.target.value)}/><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="store-url (lowercase)" value={storeSlug} onChange={e=>setStoreSlug(e.target.value)}/><select value={businessType} onChange={e=>setBusinessType(e.target.value)}><option value="individual">Individual seller</option><option value="business">Registered business</option></select><input required maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} placeholder="Country code"/><button className="centre-primary">Submit seller application</button></form>}<p className="centre-muted">Store approval and activation require the authorized provisioning workflow.</p></article>
    <article className="centre-card"><span className="eyebrow">CATALOG MANAGEMENT</span><h3>Add a product or service</h3>{stores.some(s=>s.status==='active')?<form className="centre-form" onSubmit={createListing}><select value={listingKind} onChange={e=>setListingKind(e.target.value)}><option value="product">Physical good / product</option><option value="service">Service</option></select><input required minLength={3} maxLength={180} placeholder="Listing title" value={listingTitle} onChange={e=>setListingTitle(e.target.value)}/><input required placeholder="Category" value={listingCategory} onChange={e=>setListingCategory(e.target.value)}/><input required type="number" min="0" step="0.01" placeholder="Price in store currency" value={listingPrice} onChange={e=>setListingPrice(e.target.value)}/><button className="centre-primary">Save draft listing</button></form>:<p>Apply for a seller account and wait for store approval to add listings.</p>}<p className="centre-muted">New listings are saved as drafts. Administrator moderation is required before public sale. Product stock starts at zero.</p></article>
   </div>}
-  {admin&&<div className="market-admin"><span className="eyebrow">MARKET CENTER</span><h3>Marketplace operations</h3><div className="admin-grid">{[['Buyers','Accounts, addresses and order support'],['Sellers','Applications, verification and permissions'],['Catalog','Product and service listing moderation'],['Orders','Vendor fulfilment and disputes'],['Payments','Merchant configuration, commissions and payouts'],['Shipping','Delivery zones, rates and tracking'],['Audit','Administrative actions and access control']].map(([h,p])=><div key={h}><strong>{h}</strong><p>{p}</p></div>)}</div><AdminSellerQueue />
-  </div>}
+  {admin&&<MarketCenter />}
  </section>
 }
