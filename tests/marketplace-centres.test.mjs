@@ -58,6 +58,8 @@ assert.match(app,/screen==='marketplace'/)
 assert.ok(app.includes("initialMode={screen==='buyer-centre'?'buyer':screen==='seller-centre'?'seller':undefined}"))
 assert.match(app,/setMarketplaceSupabaseClient/)
 assert.match(supabaseClient,/setMarketplaceSupabaseClient/)
+assert.match(supabaseClient,/stopAutoRefresh\(\)/)
+assert.match(supabaseClient,/detectSessionInUrl: false/)
 assert.match(supabaseClient,/VITE_SUPABASE_PUBLISHABLE_KEY/)
 console.log('Marketplace standalone, TIKORA injection, account-centre, admin, logistics and least-privilege safeguards passed.')
 
