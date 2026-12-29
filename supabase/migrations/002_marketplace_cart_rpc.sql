@@ -1,3 +1,26 @@
+-- Restrict direct cart-item writes as well as RPC writes to currently purchasable listings.
+drop policy if exists marketplace_cart_items_owner_all on public.marketplace_cart_items;
+create policy marketplace_cart_items_owner_all on public.marketplace_cart_items
+for all to authenticated
+using (
+  exists (
+    select 1 from public.marketplace_carts c
+    where c.id = cart_id and c.buyer_user_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.marketplace_carts c
+    where c.id = cart_id and c.buyer_user_id = auth.uid()
+  )
+  and exists (
+    select 1
+    from public.marketplace_listings l
+    join public.marketplace_stores s on s.id = l.store_id
+    where l.id = listing_id and l.status = 'active' and s.status = 'active'
+  )
+);
+
 -- Atomic, authenticated cart mutation. This function is SECURITY INVOKER so table grants and RLS remain authoritative.
 create or replace function public.marketplace_add_to_cart(
   p_listing_id uuid,
