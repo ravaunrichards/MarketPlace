@@ -59,7 +59,7 @@ export default function App() {
         const rows = (data ?? []).map((item, index) => {
           const store = Array.isArray(item.marketplace_stores) ? item.marketplace_stores[0] : item.marketplace_stores
           return { id: item.id, name: item.title, category: item.category, seller: store?.display_name ?? 'Marketplace seller',
-            price: item.price_minor / (10 ** new Intl.NumberFormat('en-US', { style: 'currency', currency: item.currency_code }).resolvedOptions().maximumFractionDigits), currency: item.currency_code, badge: 'Active listing',
+            price: item.price_minor / (10 ** (new Intl.NumberFormat('en-US', { style: 'currency', currency: item.currency_code }).resolvedOptions().maximumFractionDigits ?? 2)), currency: item.currency_code, badge: 'Active listing',
             gradient: gradients[index % gradients.length], symbol: symbols[index % symbols.length] }
         })
         setProducts(rows)
