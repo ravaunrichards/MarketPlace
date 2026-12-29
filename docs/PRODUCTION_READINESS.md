@@ -10,14 +10,19 @@
 - Direct cart-item writes are restricted by RLS to listings from active stores.
 - Storefront loads the signed-in buyer's saved basket and persists additions through the RPC.
 - Browser Supabase client uses public environment variables only.
+- Buyer Centre and Seller Centre are separate account experiences under one authenticated TIKORA identity; active mode is stored per Marketplace profile and cannot be set to administrator.
+- Buyer shipping addresses are private to the buyer under RLS.
+- Seller onboarding is a reviewed application; approval provisions the storefront and owner membership through a trusted administrator-only transaction.
+- Platform administrator authority is derived only from trusted JWT `app_metadata`, never a user-editable profile field.
+- Market Center includes administrator seller-application review; administrative preview is explicitly non-impersonating.
 - PostgreSQL CI applies all migrations and tests public catalog visibility, seller moderation boundaries, cart increments, unavailable listings, quantity bounds and anonymous function denial.
 
 ## Not production-enabled
 
-- Trusted checkout, payment callbacks, inventory reservation, refunds, disputes, commissions or seller payouts.
+- Trusted checkout, payment callbacks, inventory reservation, real shipping quotes/labels, payment settlement, refunds and seller payouts remain disabled pending trusted service adapters and provider configuration.
 - Shipping labels, tax calculation, address validation, customs or delivery tracking.
-- Seller identity/business verification, moderation and admin audit workflows.
-- Complete buyer and seller account screens, wishlist, reviews, returns and seller onboarding.
+- Full seller identity/business verification integrations, complete product moderation, comprehensive admin controls and audit event ingestion remain incomplete.
+- Buyer/seller order history, wishlist/reviews workflows, returns UI, staff/team permissions and complete seller catalog/order management remain incomplete.
 - Cross-subdomain SSO: requires approved auth domain/cookie settings and browser end-to-end tests.
 - Production database migration execution and production deployment: review and apply only to the intended Supabase project by an authorized operator.
 - End-to-end browser tests against the approved TIKORA Supabase project.
