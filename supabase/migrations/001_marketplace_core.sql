@@ -56,3 +56,12 @@ revoke insert,update,delete on public.marketplace_order_items from anon,authenti
 revoke insert,update,delete on public.marketplace_cart_items from anon;
 revoke insert,update,delete on public.marketplace_carts from anon;
 -- Order/payment writes remain server-only until a trusted checkout function validates totals, stock, shipping, tax and provider events.
+
+-- Explicit least-privilege grants; RLS policies remain the row-level boundary.
+grant usage on schema public to anon, authenticated;
+grant select on public.marketplace_stores, public.marketplace_listings to anon, authenticated;
+grant insert on public.marketplace_stores to authenticated;
+grant update(slug,display_name,description,country_code,currency_code) on public.marketplace_stores to authenticated;
+grant select,insert,update,delete on public.marketplace_listings to authenticated;
+grant select,insert,update,delete on public.marketplace_carts, public.marketplace_cart_items to authenticated;
+grant select on public.marketplace_orders, public.marketplace_order_items to authenticated;
