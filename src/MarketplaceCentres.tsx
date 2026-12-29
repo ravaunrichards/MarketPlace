@@ -29,7 +29,6 @@ export default function MarketplaceCentres(){
  useEffect(()=>{void load();if(!supabase)return;const {data}=supabase.auth.onAuthStateChange(()=>{void load()});return()=>data.subscription.unsubscribe()},[])
  async function switchMode(next:Mode){
   if(!supabase||!userId){setMessage('Sign in to switch Marketplace modes.');return}
-  if(next==='seller'&&!stores.some(s=>s.status==='active')){setMessage('Seller mode unlocks after your seller application is approved and your store is activated.');return}
   const {error}=await supabase.from('marketplace_profiles').upsert({user_id:userId,active_mode:next},{onConflict:'user_id'})
   if(error){setMessage('Mode could not be changed. Please try again.');return}setMode(next);setMessage(next==='seller'?'Seller Centre activated.':'Buyer experience activated.')
  }
@@ -61,7 +60,7 @@ export default function MarketplaceCentres(){
  const view=admin?preview:mode
  return <section className="centres-shell" aria-label="Marketplace account centre">
   <div className="centres-heading"><div><span className="eyebrow">TIKORA MARKETPLACE</span><h2>{admin?'Marketplace Admin Centre':mode==='buyer'?'Buyer Centre':'Seller Centre'}</h2><p>One TIKORA identity, separate experiences and secure permissions.</p></div>
-   <div className="mode-switch"><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} disabled={!stores.some(s=>s.status==='active')} onClick={()=>void switchMode('seller')}>Seller</button>{admin&&<button className="admin-mode" onClick={()=>setPreview('buyer')}>Admin</button>}</div>
+   <div className="mode-switch"><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} onClick={()=>void switchMode('seller')}>Seller</button>{admin&&<button className="admin-mode" onClick={()=>setPreview('buyer')}>Admin</button>}</div>
   </div>
   {message&&<p className="centre-notice" role="status">{message}</p>}
   {admin&&<div className="admin-tools"><strong>Administrator interface switching</strong><div><button onClick={()=>setPreview('buyer')}>View Buyer Interface</button><button onClick={()=>setPreview('seller')}>View Seller Interface</button></div><p>Safe preview only: this does not impersonate a customer, access private user data, or bypass authorization.</p></div>}
