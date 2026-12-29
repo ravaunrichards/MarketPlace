@@ -6,6 +6,7 @@ do $$
 declare
   first_item uuid;
   second_item uuid;
+  active_cart uuid;
   actual_quantity integer;
 begin
   first_item := public.marketplace_add_to_cart('44444444-4444-4444-8444-444444444444', 2);
@@ -22,6 +23,17 @@ begin
   if actual_quantity <> 3 then
     raise exception 'Atomic add-to-cart expected quantity 3, got %', actual_quantity;
   end if;
+
+  select c.id into active_cart from public.marketplace_carts c
+  where c.buyer_user_id = auth.uid() and c.status = 'active';
+
+  begin
+    insert into public.marketplace_cart_items(cart_id, listing_id, quantity)
+    values (active_cart, '55555555-5555-4555-8555-555555555555', 1);
+    raise exception 'Direct cart insert unexpectedly accepted a listing from a pending store';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   begin
     perform public.marketplace_add_to_cart('55555555-5555-4555-8555-555555555555', 1);
