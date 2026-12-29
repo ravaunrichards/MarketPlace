@@ -10,6 +10,7 @@ export default function MarketplaceCentres(){
  const [userId,setUserId]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState('')
  const [stores,setStores]=useState<Store[]>([]),[application,setApplication]=useState<Application|null>(null),[addresses,setAddresses]=useState<Address[]>([])
  const [storeName,setStoreName]=useState(''),[storeSlug,setStoreSlug]=useState(''),[businessType,setBusinessType]=useState('individual'),[country,setCountry]=useState('JM')
+ const [listingTitle,setListingTitle]=useState(''),[listingCategory,setListingCategory]=useState('General'),[listingPrice,setListingPrice]=useState(''),[listingKind,setListingKind]=useState('product')
  const [addr,setAddr]=useState({recipient_name:'',phone:'',address_line1:'',address_line2:'',city:'',parish_region:'',postal_code:'',country_code:'JM'})
  async function load(){
   if(!supabase){setReady(true);return}
@@ -36,6 +37,16 @@ export default function MarketplaceCentres(){
   const {error}=await supabase.from('marketplace_seller_applications').insert({applicant_user_id:userId,store_name:storeName.trim(),store_slug:storeSlug.trim().toLowerCase(),business_type:businessType,country_code:country,description:''})
   if(error){setMessage(error.code==='23505'?'You already have an application awaiting review.':'Application failed. Check the store name and URL.');return}
   setMessage('Seller application submitted for administrator review.');setStoreName('');setStoreSlug('');await load()
+ }
+ async function createListing(event:React.FormEvent){
+  event.preventDefault();if(!supabase)return
+  const store=stores.find(s=>s.status==='active');if(!store){setMessage('An active approved storefront is required.');return}
+  const price=Number(listingPrice);if(!Number.isFinite(price)||price<0){setMessage('Enter a valid non-negative price.');return}
+  const fractionDigits=new Intl.NumberFormat('en-US',{style:'currency',currency:store.currency_code}).resolvedOptions().maximumFractionDigits??2
+  const slug=listingTitle.trim().toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36)
+  const {error}=await supabase.from('marketplace_listings').insert({store_id:store.id,kind:listingKind,status:'draft',title:listingTitle.trim(),slug,category:listingCategory.trim()||'General',currency_code:store.currency_code,price_minor:Math.round(price*(10**fractionDigits)),inventory_quantity:listingKind==='product'?0:null})
+  if(error){setMessage('Listing could not be saved. Check the title and try again.');return}
+  setListingTitle('');setListingPrice('');setMessage('Draft listing saved. Marketplace moderation is required before buyers can purchase it.')
  }
  async function saveAddress(event:React.FormEvent){
   event.preventDefault();if(!supabase||!userId)return
@@ -67,6 +78,7 @@ export default function MarketplaceCentres(){
   </div>:<div className="centre-grid">
    <article className="centre-card"><span className="eyebrow">SELLER CENTRE</span><h3>Your storefronts</h3>{stores.length?stores.map(s=><div className="store-row" key={s.id}><strong>{s.display_name}</strong><span>{s.slug} · {s.status}</span><small>{s.currency_code}</small></div>):<p>No active seller stores are connected to this account.</p>}</article>
    <article className="centre-card"><span className="eyebrow">SELLER ONBOARDING</span><h3>Apply to open a store</h3>{application?<p>Your application for <strong>{application.store_name}</strong> is <strong>{application.status}</strong>. {application.reviewer_note}</p>:<form className="centre-form" onSubmit={apply}><input required minLength={2} maxLength={120} placeholder="Store or business name" value={storeName} onChange={e=>setStoreName(e.target.value)}/><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="store-url (lowercase)" value={storeSlug} onChange={e=>setStoreSlug(e.target.value)}/><select value={businessType} onChange={e=>setBusinessType(e.target.value)}><option value="individual">Individual seller</option><option value="business">Registered business</option></select><input required maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} placeholder="Country code"/><button className="centre-primary">Submit seller application</button></form>}<p className="centre-muted">Store approval and activation require the authorized provisioning workflow.</p></article>
+   <article className="centre-card"><span className="eyebrow">CATALOG MANAGEMENT</span><h3>Add a product or service</h3>{stores.some(s=>s.status==='active')?<form className="centre-form" onSubmit={createListing}><select value={listingKind} onChange={e=>setListingKind(e.target.value)}><option value="product">Physical good / product</option><option value="service">Service</option></select><input required minLength={3} maxLength={180} placeholder="Listing title" value={listingTitle} onChange={e=>setListingTitle(e.target.value)}/><input required placeholder="Category" value={listingCategory} onChange={e=>setListingCategory(e.target.value)}/><input required type="number" min="0" step="0.01" placeholder="Price in store currency" value={listingPrice} onChange={e=>setListingPrice(e.target.value)}/><button className="centre-primary">Save draft listing</button></form>:<p>Apply for a seller account and wait for store approval to add listings.</p>}<p className="centre-muted">New listings are saved as drafts. Administrator moderation is required before public sale. Product stock starts at zero.</p></article>
   </div>}
   {admin&&<div className="market-admin"><span className="eyebrow">MARKET CENTER</span><h3>Marketplace operations</h3><div className="admin-grid">{[['Buyers','Accounts, addresses and order support'],['Sellers','Applications, verification and permissions'],['Catalog','Product and service listing moderation'],['Orders','Vendor fulfilment and disputes'],['Payments','Merchant configuration, commissions and payouts'],['Shipping','Delivery zones, rates and tracking'],['Audit','Administrative actions and access control']].map(([h,p])=><div key={h}><strong>{h}</strong><p>{p}</p></div>)}</div><AdminSellerQueue />
   </div>}
