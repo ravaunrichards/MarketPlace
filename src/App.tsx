@@ -128,7 +128,7 @@ export default function App() {
 
   const visibleProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = category === 'All' || product.category.toLowerCase() === category.toLowerCase()
-    const text = \`\${product.name} \${product.seller} \${product.category}\`.toLowerCase()
+    const text = `${product.name} ${product.seller} ${product.category}`.toLowerCase()
     return matchesCategory && text.includes(query.trim().toLowerCase())
   }), [category, products, query])
 
@@ -150,11 +150,11 @@ export default function App() {
         return
       }
       await refreshCart()
-      setNotice(product ? \`\${product.name} added to your basket.\` : 'Added to your basket.')
+      setNotice(product ? `${product.name} added to your basket.` : 'Added to your basket.')
       return
     }
     setCartCount((count) => count + 1)
-    setNotice(product ? \`\${product.name} added to your preview basket. Checkout is not enabled.\` : 'Added to preview basket.')
+    setNotice(product ? `${product.name} added to your preview basket. Checkout is not enabled.` : 'Added to preview basket.')
   }
 
   async function changeQuantity(line: CartLine, quantity: number) {
@@ -191,7 +191,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="/" aria-label="TIKORA Marketplace home"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a>
         <label className="searchbox"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, stores and more" aria-label="Search products and stores" /></label>
-        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={\`Basket with \${cartCount} items\`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
+        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
       </header>
       <main>
         <section className="hero">
@@ -200,10 +200,10 @@ export default function App() {
         </section>
         <section className="trust-strip" aria-label="Marketplace principles"><div><span>✦</span><p><strong>Made for discovery</strong><small>Products and services in one place</small></p></div><div><span>◎</span><p><strong>Seller-first commerce</strong><small>Built for businesses of every size</small></p></div><div><span>↗</span><p><strong>Designed to go global</strong><small>Local experiences, worldwide ambition</small></p></div></section>
         <section className="catalog" id="discover">
-          <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Discover something new</h2><p>{catalogMessage}</p></div><span className="result-count">{loading ? 'Loading…' : \`\${visibleProducts.length} items\`}</span></div>
+          <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Discover something new</h2><p>{catalogMessage}</p></div><span className="result-count">{loading ? 'Loading…' : `${visibleProducts.length} items`}</span></div>
           <div className="category-row" aria-label="Filter by category">{categories.map((item) => <button key={item} type="button" className={category === item ? 'category active' : 'category'} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>)}</div>
           {notice && <p className="notice" role="status">{notice}</p>}
-          <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={\`product-art \${product.gradient}\`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={\`Save \${product.name} (not enabled)\`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
+          <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={`product-art ${product.gradient}`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={`Save ${product.name} (not enabled)`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
         <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#discover">Seller onboarding is coming soon ↗</a></section>
@@ -222,7 +222,7 @@ export default function App() {
                 const store = Array.isArray(listing.marketplace_stores) ? listing.marketplace_stores[0] : listing.marketplace_stores
                 return <article className="cart-line" key={line.id}>
                   <div className="cart-line-art">T</div><div className="cart-line-info"><h3>{listing.title}</h3><p>{store?.display_name ?? 'Marketplace seller'}</p><strong>{currencyAmount(listing.price_minor, listing.currency_code)}</strong>
-                    <div className="quantity-control"><button type="button" aria-label={\`Decrease \${listing.title} quantity\`} disabled={cartBusy === line.id || line.quantity <= 1} onClick={() => void changeQuantity(line, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={\`Increase \${listing.title} quantity\`} disabled={cartBusy === line.id || line.quantity >= 999} onClick={() => void changeQuantity(line, line.quantity + 1)}>+</button><button type="button" className="remove-line" disabled={cartBusy === line.id} onClick={() => void removeLine(line)}>Remove</button></div>
+                    <div className="quantity-control"><button type="button" aria-label={`Decrease ${listing.title} quantity`} disabled={cartBusy === line.id || line.quantity <= 1} onClick={() => void changeQuantity(line, line.quantity - 1)}>−</button><span>{line.quantity}</span><button type="button" aria-label={`Increase ${listing.title} quantity`} disabled={cartBusy === line.id || line.quantity >= 999} onClick={() => void changeQuantity(line, line.quantity + 1)}>+</button><button type="button" className="remove-line" disabled={cartBusy === line.id} onClick={() => void removeLine(line)}>Remove</button></div>
                   </div><strong className="cart-line-total">{currencyAmount(listing.price_minor * line.quantity, listing.currency_code)}</strong>
                 </article>
               })}</div>
