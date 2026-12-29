@@ -48,14 +48,22 @@ jobs:
           GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
           SQL
-      - name: Apply Marketplace migration against PostgreSQL
+      - name: Apply Marketplace migrations against PostgreSQL
         env:
           PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f supabase/migrations/001_marketplace_core.sql
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
       - name: PostgreSQL RLS behavior smoke test
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-rls-smoke.sql
+      - name: PostgreSQL cart RPC behavior smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-cart-smoke.sql
       - name: Schema safety tests
         run: npm test
       - name: Type-check and build
