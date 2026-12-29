@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import AdminSellerQueue from './AdminSellerQueue'
 import { supabase } from './lib/supabase'
 
-type Tab='overview'|'sellers'|'catalog'|'orders'|'disputes'|'returns'|'payouts'|'payments'|'shipping'
+type Tab='overview'|'sellers'|'customers'|'catalog'|'orders'|'disputes'|'returns'|'payouts'|'payments'|'shipping'
 type Listing={id:string;title:string;kind:string;category:string;status:string;price_minor:number;currency_code:string;store_id:string;marketplace_stores:{display_name:string}|{display_name:string}[]|null}
 type Order={id:string;status:string;currency_code:string;total_minor:number;created_at:string;buyer_user_id:string}
 type Dispute={id:string;order_id:string;reason:string;details:string;status:string;resolution:string;created_at:string;opened_by:string}
