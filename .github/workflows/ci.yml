@@ -47,7 +47,7 @@ jobs:
             AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
           GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
-          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $;
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $jwt$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $jwt$;
           GRANT EXECUTE ON FUNCTION auth.jwt() TO authenticated;
           SQL
       - name: Apply Marketplace migrations against PostgreSQL
