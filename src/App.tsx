@@ -161,8 +161,8 @@ export default function App() {
     if (!supabase || quantity < 1 || quantity > 999) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
-    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
     await refreshCart()
+    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
     setCartBusy(null)
   }
 
@@ -170,8 +170,8 @@ export default function App() {
     if (!supabase) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').delete().eq('id', line.id)
-    if (error) setCartError('This item could not be removed. Please refresh and try again.')
     await refreshCart()
+    if (error) setCartError('This item could not be removed. Please refresh and try again.')
     setCartBusy(null)
   }
 
