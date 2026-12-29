@@ -25,8 +25,9 @@
 - Full seller identity/business verification integrations, complete product moderation, comprehensive admin controls and audit event ingestion remain incomplete.
 - Buyer/seller order history, wishlist/reviews workflows, returns UI, staff/team permissions and complete seller catalog/order management remain incomplete.
 - Cross-subdomain SSO: requires approved auth domain/cookie settings and browser end-to-end tests.
-- Production database migration execution and production deployment: review and apply only to the intended Supabase project by an authorized operator.
-- End-to-end browser tests against the approved TIKORA Supabase project.
+- Marketplace migrations 001–005 have been applied to the shared TIKORA Supabase production project. Live verification: 18 Marketplace tables, all with RLS enabled; zero critical security findings; anonymous execution denied for privileged seller provisioning.
+- Render deployment is blocked by the current Hobby workspace limit of 25 services. No existing service was removed or repurposed. A service slot or plan-capacity change is required before deployment.
+- End-to-end browser tests against the approved TIKORA Supabase project and a real TIKORA administrator session remain pending.
 
 ## Security boundaries
 
@@ -34,4 +35,4 @@
 - Browser roles cannot create or mutate orders. A trusted server checkout must validate current price, currency, stock, shipping, tax and signed provider events.
 - Store activation remains a moderation/admin operation; sellers cannot approve their own stores.
 - Cart additions are not proof of stock reservation; stock must be revalidated during trusted checkout.
-- Review these policies against the existing TIKORA role model before enabling live data.
+- Marketplace administrator checks reuse the existing `public.is_tikora_admin()` helper backed by `tikora_admins`; live session-level buyer/seller/admin browser validation remains pending.
