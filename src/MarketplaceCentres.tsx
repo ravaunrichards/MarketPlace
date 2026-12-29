@@ -27,7 +27,7 @@ export default function MarketplaceCentres(){
   ])
   setMode(p.data?.active_mode==='seller'?'seller':'buyer');setStores((s.data??[]) as Store[]);setApplication(a.data as Application|null);setAddresses((ad.data??[]) as Address[]);setReady(true)
  }
- useEffect(()=>{void load();if(!supabase)return;const {data}=supabase.auth.onAuthStateChange(()=>{void load()});return()=>data.subscription.unsubscribe()},[])
+ useEffect(()=>{void load();if(!supabase)return;const {data}=supabase.auth.onAuthStateChange(()=>{queueMicrotask(()=>{void load()})});return()=>data.subscription.unsubscribe()},[])
  async function switchMode(next:Mode){
   if(!supabase||!userId){setMessage('Sign in to switch Marketplace modes.');return}
   const {error}=await supabase.from('marketplace_profiles').upsert({user_id:userId,active_mode:next},{onConflict:'user_id'})
