@@ -59,7 +59,7 @@ export default function MarketplaceCentres(){
  if(!ready)return <section className="centres-shell"><p>Loading Marketplace account…</p></section>
  if(!isSupabaseConfigured||!userId)return <section className="centres-shell"><div className="centres-intro"><span className="eyebrow">YOUR MARKETPLACE ACCOUNT</span><h2>Buyer and seller, one TIKORA account.</h2><p>{!isSupabaseConfigured?'Account controls appear when the approved TIKORA Supabase connection is configured.':message}</p></div></section>
  const view=admin?preview:mode
- return <section className="centres-shell" aria-label="Marketplace account centre">
+ return <section id="seller-centre" className="centres-shell" aria-label="Marketplace account centre">
   <div className="centres-heading"><div><span className="eyebrow">TIKORA MARKETPLACE</span><h2>{admin?'Marketplace Admin Centre':mode==='buyer'?'Buyer Centre':'Seller Centre'}</h2><p>One TIKORA identity, separate experiences and secure permissions.</p></div>
    <div className="mode-switch">{!admin&&<><button className={mode==='buyer'?'selected':''} onClick={()=>void switchMode('buyer')}>Buyer</button><button className={mode==='seller'?'selected':''} onClick={()=>void switchMode('seller')}>Seller</button></>}{admin&&<button className="admin-mode selected" onClick={()=>setPreview('buyer')}>Admin Centre</button>}</div>
   </div>

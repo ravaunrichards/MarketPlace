@@ -113,7 +113,7 @@ using(public.marketplace_is_admin() or buyer_user_id=auth.uid() or exists(
 create policy marketplace_returns_buyer_insert on public.marketplace_return_requests for insert to authenticated
 with check(buyer_user_id=auth.uid() and status='requested' and exists(
  select 1 from public.marketplace_orders o join public.marketplace_order_items oi on oi.order_id=o.id
- where o.id=order_id and oi.id=order_item_id and o.buyer_user_id=auth.uid() and o.status in('paid','processing','fulfilled')
+ where o.id=marketplace_return_requests.order_id and oi.id=marketplace_return_requests.order_item_id and o.buyer_user_id=auth.uid() and o.status in('paid','processing','fulfilled')
 ));
 create policy marketplace_returns_admin_update on public.marketplace_return_requests for update to authenticated
 using(public.marketplace_is_admin()) with check(public.marketplace_is_admin());
