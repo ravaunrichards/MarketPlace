@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import MarketplaceCentres from './MarketplaceCentres'
+import './styles.css'
 export { setMarketplaceSupabaseClient } from './lib/supabase'
 export type MarketplaceInitialScreen = 'marketplace' | 'buyer-centre' | 'seller-centre'
 type MarketplaceAppProps = { screen?: MarketplaceInitialScreen }
