@@ -52,6 +52,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f supabase/migrations/001_marketplace_core.sql
+      - name: PostgreSQL RLS behavior smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-rls-smoke.sql
       - name: Schema safety tests
         run: npm test
       - name: Type-check and build
