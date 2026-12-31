@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
+import MarketplaceCentres from './MarketplaceCentres'
+import './styles.css'
+export { setMarketplaceSupabaseClient } from './lib/supabase'
+export type MarketplaceInitialScreen = 'marketplace' | 'buyer-centre' | 'seller-centre'
+type MarketplaceAppProps = { screen?: MarketplaceInitialScreen }
 
 type Product = {
   id: string | number
@@ -41,7 +46,7 @@ const gradients = ['violet', 'sand', 'rose', 'mint', 'blue', 'leaf']
 const symbols = ['◖))', '▤', '◒', '⌁', '☼', '✳']
 const currencyAmount = (minor: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / (10 ** (new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2)))
 
-export default function App() {
+export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [cartCount, setCartCount] = useState(0)
@@ -146,7 +151,7 @@ export default function App() {
       }
       const { error } = await supabase.rpc('marketplace_add_to_cart', { p_listing_id: id, p_quantity: 1 })
       if (error) {
-        setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : 'We could not update your basket. Please try again.')
+        setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : error.message.toLowerCase().includes('stock') ? 'Only the remaining available stock can be added to your basket.' : 'We could not update your basket. Please try again.')
         return
       }
       await refreshCart()
@@ -158,11 +163,11 @@ export default function App() {
   }
 
   async function changeQuantity(line: CartLine, quantity: number) {
-    if (!supabase || quantity < 1 || quantity > 999) return
+    if (!supabase || quantity < 1 || quantity > 99) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
     await refreshCart()
-    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
+    if (error) setCartError(error.message.toLowerCase().includes('stock') ? 'Your basket quantity is above the remaining stock. Reduce the quantity to continue.' : 'The quantity could not be changed. The listing may no longer be available.')
     setCartBusy(null)
   }
 
@@ -186,14 +191,15 @@ export default function App() {
   }, [cartLines])
 
   return (
-    <div className="app-shell">
+    <div className="marketplace-app-shell">
       <div className="announcement">A world of discovery, all in one marketplace <span>Explore the new way to shop ↗</span></div>
       <header className="topbar">
         <a className="brand" href="/" aria-label="TIKORA Marketplace home"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a>
         <label className="searchbox"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, stores and more" aria-label="Search products and stores" /></label>
-        <nav className="top-actions" aria-label="Main navigation"><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a><button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
+        <nav className="top-actions" aria-label="Main navigation">{screen==='marketplace'?<><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a></>:<a href="#seller-centre">Account Centre</a>}<button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
       </header>
       <main>
+        {screen==='marketplace' && <>
         <section className="hero">
           <div className="hero-copy"><span className="eyebrow">THE WORLD, WITHIN REACH</span><h1>Good finds.<br /><em>Great possibilities.</em></h1><p>Explore distinctive products, independent brands and everyday essentials from sellers around the world.</p><a className="primary-cta" href="#discover">Explore marketplace <span>↗</span></a><div className="hero-footnote">One destination. Countless discoveries.</div></div>
           <div className="hero-art" aria-label="Abstract marketplace collection artwork"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="hero-orb orb-a">✳</div><div className="hero-orb orb-b">◒</div><div className="hero-orb orb-c">⌁</div><div className="hero-caption">DISCOVER<br /><strong>WHAT'S NEXT</strong></div><div className="hero-index">01 / 06</div></div>
@@ -206,7 +212,9 @@ export default function App() {
           <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={`product-art ${product.gradient}`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={`Save ${product.name} (not enabled)`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
-        <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#discover">Seller onboarding is coming soon ↗</a></section>
+        <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#seller-centre">Open Seller Centre ↗</a></section>
+        </>}
+        <MarketplaceCentres initialMode={screen==='buyer-centre'?'buyer':screen==='seller-centre'?'seller':undefined} />
       </main>
       {cartOpen && <div className="cart-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
         <section className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
