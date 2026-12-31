@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+
+const core = readFileSync(new URL('../supabase/migrations/001_marketplace_core.sql', import.meta.url), 'utf8')
+const cart = readFileSync(new URL('../supabase/migrations/002_marketplace_cart_rpc.sql', import.meta.url), 'utf8')
+assert.match(core, /enable row level security/gi)
+assert.match(core, /marketplace_public_active_listings/)
+assert.match(core, /marketplace_public_active_stores/)
+assert.match(core, /status='pending_review'/)
+assert.match(core, /status in \('draft','paused'\)/)
+assert.match(core, /marketplace_listing_owner_all/)
+assert.match(core, /marketplace_cart_owner_all/)
+assert.match(core, /revoke insert,update,delete on public\.marketplace_orders from anon,authenticated/i)
+assert.match(core, /trusted checkout function validates totals/)
+assert.match(cart, /marketplace_cart_items_owner_all/)
+assert.match(cart, /security invoker/i)
+assert.match(cart, /auth\.uid\(\)/)
+assert.match(cart, /l\.status = 'active'/)
+assert.match(cart, /s\.status = 'active'/)
+assert.match(cart, /quantity = public\.marketplace_cart_items\.quantity \+ excluded\.quantity/)
+assert.match(cart, /revoke all on function public\.marketplace_add_to_cart\(uuid, integer\) from public, anon/i)
+console.log('Marketplace schema and cart RPC safety assertions passed.')
