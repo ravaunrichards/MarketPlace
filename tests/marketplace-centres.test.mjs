@@ -90,3 +90,11 @@ assert.match(marketplaceApp,/quantity > 99/)
 assert.match(marketplaceApp,/remaining available stock/)
 console.log('Marketplace standalone, TIKORA injection, account-centre, inventory, audited admin, finance, logistics and least-privilege safeguards passed.')
 
+
+const layoutCss=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8')
+assert.match(layoutCss,/\.app-shell>main\s*\{[^}]*width:100%/s)
+assert.match(layoutCss,/\.app-shell>main>\.centres-shell\s*\{[^}]*width:100%/s)
+assert.match(layoutCss,/\.app-shell>main>\.centres-shell\s*\{[^}]*max-width:none/s)
+assert.match(layoutCss,/\.app-shell>main>\.centres-shell\s*\{[^}]*margin:0/s)
+assert.match(layoutCss,/@media\(max-width:760px\)[\s\S]*?\.app-shell>main>\.centres-shell>\.centre-grid\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
+console.log('Marketplace full-viewport and edge-to-edge Buyer/Seller Centre layout contract passed.')
