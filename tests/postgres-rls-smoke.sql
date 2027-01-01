@@ -4,10 +4,10 @@ insert into public.marketplace_stores(id,owner_user_id,slug,display_name,status)
 values
  ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','approved-store','Approved Store','active'),
  ('33333333-3333-4333-8333-333333333333','11111111-1111-4111-8111-111111111111','pending-store','Pending Store','pending_review');
-insert into public.marketplace_listings(id,store_id,status,title,slug,category,price_minor)
+insert into public.marketplace_listings(id,store_id,status,title,slug,category,price_minor,inventory_quantity)
 values
- ('44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222','active','Public Item','public-item','General',1000),
- ('55555555-5555-4555-8555-555555555555','33333333-3333-4333-8333-333333333333','active','Hidden Item','hidden-item','General',1000);
+ ('44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222','active','Public Item','public-item','General',1000,5),
+ ('55555555-5555-4555-8555-555555555555','33333333-3333-4333-8333-333333333333','active','Hidden Item','hidden-item','General',1000,5);
 
 set role anon;
 do $$

@@ -47,6 +47,10 @@ jobs:
             AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
           GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $jwt$ SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $jwt$;
+          GRANT EXECUTE ON FUNCTION auth.jwt() TO authenticated;
+          CREATE FUNCTION public.is_tikora_admin() RETURNS boolean LANGUAGE sql STABLE AS $admin$ SELECT auth.uid() IS NOT NULL AND COALESCE(auth.jwt()->'app_metadata'->>'marketplace_admin','false')='true' $admin$;
+          GRANT EXECUTE ON FUNCTION public.is_tikora_admin() TO authenticated;
           SQL
       - name: Apply Marketplace migrations against PostgreSQL
         env:
@@ -64,6 +68,18 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-cart-smoke.sql
+      - name: Marketplace account-centre RLS smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-account-centres-smoke.sql
+      - name: Marketplace least-privilege grant smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-marketplace-privileges.sql
+      - name: Marketplace inventory availability smoke test
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d marketplace_test -v ON_ERROR_STOP=1 -f tests/postgres-marketplace-inventory-smoke.sql
       - name: Schema safety tests
         run: npm test
       - name: Type-check and build

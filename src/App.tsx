@@ -151,7 +151,8 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
       }
       const { error } = await supabase.rpc('marketplace_add_to_cart', { p_listing_id: id, p_quantity: 1 })
       if (error) {
-        setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : 'We could not update your basket. Please try again.')
+        const message = error.message.toLowerCase()
+        setNotice(message.includes('stock') ? 'Only the remaining available stock can be added to your basket.' : message.includes('unavailable') ? 'This listing is no longer available.' : 'We could not update your basket. Please try again.')
         return
       }
       await refreshCart()
@@ -163,11 +164,11 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
   }
 
   async function changeQuantity(line: CartLine, quantity: number) {
-    if (!supabase || quantity < 1 || quantity > 999) return
+    if (!supabase || quantity < 1 || quantity > 99) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
     await refreshCart()
-    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
+    if (error) setCartError(error.message.toLowerCase().includes('stock') ? 'Only the remaining available stock can be added to your basket.' : 'The quantity could not be changed. The listing may no longer be available.')
     setCartBusy(null)
   }
 
