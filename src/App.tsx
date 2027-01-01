@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import MarketplaceCentres from './MarketplaceCentres'
-import './styles.css'
 export { setMarketplaceSupabaseClient } from './lib/supabase'
 export type MarketplaceInitialScreen = 'marketplace' | 'buyer-centre' | 'seller-centre'
 type MarketplaceAppProps = { screen?: MarketplaceInitialScreen }
+import { shoppingDestinationCategories, shoppingDestinations } from './shopping-destinations'
 
 type Product = {
   id: string | number
@@ -151,7 +151,7 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
       }
       const { error } = await supabase.rpc('marketplace_add_to_cart', { p_listing_id: id, p_quantity: 1 })
       if (error) {
-        setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : error.message.toLowerCase().includes('stock') ? 'Only the remaining available stock can be added to your basket.' : 'We could not update your basket. Please try again.')
+        setNotice(error.message.includes('unavailable') ? 'This listing is no longer available.' : 'We could not update your basket. Please try again.')
         return
       }
       await refreshCart()
@@ -163,11 +163,11 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
   }
 
   async function changeQuantity(line: CartLine, quantity: number) {
-    if (!supabase || quantity < 1 || quantity > 99) return
+    if (!supabase || quantity < 1 || quantity > 999) return
     setCartBusy(line.id)
     const { error } = await supabase.from('marketplace_cart_items').update({ quantity }).eq('id', line.id)
     await refreshCart()
-    if (error) setCartError(error.message.toLowerCase().includes('stock') ? 'Your basket quantity is above the remaining stock. Reduce the quantity to continue.' : 'The quantity could not be changed. The listing may no longer be available.')
+    if (error) setCartError('The quantity could not be changed. The listing may no longer be available.')
     setCartBusy(null)
   }
 
@@ -191,12 +191,12 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
   }, [cartLines])
 
   return (
-    <div className="marketplace-app-shell">
+    <div className="app-shell">
       <div className="announcement">A world of discovery, all in one marketplace <span>Explore the new way to shop ↗</span></div>
       <header className="topbar">
         <a className="brand" href="/" aria-label="TIKORA Marketplace home"><span className="brand-mark">T</span><span>TIKORA<span className="brand-light"> MARKETPLACE</span></span></a>
         <label className="searchbox"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, stores and more" aria-label="Search products and stores" /></label>
-        <nav className="top-actions" aria-label="Main navigation">{screen==='marketplace'?<><a href="#discover">Discover</a><a href="#sell">Sell on TIKORA</a></>:<a href="#seller-centre">Account Centre</a>}<button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
+        <nav className="top-actions" aria-label="Main navigation">{screen==='marketplace'?<><a href="#discover">Discover</a><a href="#shopping-destination">Shopping Destination</a><a href="#sell">Sell on TIKORA</a></>:<a href="#seller-centre">Account Centre</a>}<button className="basket" type="button" aria-label={`Basket with ${cartCount} items`} onClick={() => { setCartOpen(true); if (supabase) void refreshCart() }}>Bag <span>{cartCount}</span></button></nav>
       </header>
       <main>
         {screen==='marketplace' && <>
@@ -212,7 +212,22 @@ export default function App({ screen = 'marketplace' }: MarketplaceAppProps = {}
           <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}><div className={`product-art ${product.gradient}`}><span className="product-badge">{product.badge}</span><span className="product-symbol" aria-hidden="true">{product.symbol}</span><button className="favorite" type="button" aria-label={`Save ${product.name} (not enabled)`}>♡</button></div><div className="product-meta"><span>{product.category}</span><span>{isSupabaseConfigured ? 'Marketplace listing' : 'Sample listing'}</span></div><h3>{product.name}</h3><p className="seller-name">by {product.seller}</p><div className="product-bottom"><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 2 }).format(product.price)}</strong><button type="button" onClick={() => void addToCart(product.id)}>Add <span>+</span></button></div></article>)}</div>
           {!loading && visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No matching finds</h3><p>Try another search or choose a different category.</p><button type="button" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></div>}
         </section>
-        <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#seller-centre">Open Seller Centre ↗</a></section>
+        <section className="shopping-destination" id="shopping-destination">
+          <div className="section-heading"><div><span className="eyebrow">TIKORA SHOPPING DESTINATION</span><h2>Explore the world beyond TIKORA</h2><p>One curated directory for external stores, apps, finance-market information, tickets, travel, groceries and courier services.</p></div><span className="result-count">{shoppingDestinations.length} destinations</span></div>
+          <div className="destination-category-list">
+            {shoppingDestinationCategories.map((group) => <section className="destination-group" key={group}>
+              <div className="destination-group-heading"><h3>{group}</h3><span>{shoppingDestinations.filter((item) => item.category === group).length} links</span></div>
+              <div className="destination-grid">
+                {shoppingDestinations.filter((item) => item.category === group).map((item) => <article className="destination-card" key={item.id}>
+                  <div className="destination-card-mark" aria-hidden="true">{item.name.slice(0,1)}</div>
+                  <div className="destination-card-copy"><h4>{item.name}</h4><p>{item.description}</p><small>{item.availability}</small><a href={item.url} target="_blank" rel="noreferrer noopener">Visit official website <span aria-hidden="true">↗</span></a></div>
+                </article>)}
+              </div>
+            </section>)}
+          </div>
+          <p className="destination-disclaimer">These links open external websites. TIKORA does not process the external order or payment, guarantee product availability, or control delivery, returns, customs, pricing or third-party terms. Availability depends on each provider and destination.</p>
+        </section>
+        <section className="seller-banner" id="sell"><div><span className="eyebrow">YOUR BUSINESS, YOUR NEXT CHAPTER</span><h2>Bring your store<br />to a bigger world.</h2><p>Give your products and services a place to be discovered.</p></div><a href="#discover">Seller onboarding is coming soon ↗</a></section>
         </>}
         <MarketplaceCentres initialMode={screen==='buyer-centre'?'buyer':screen==='seller-centre'?'seller':undefined} />
       </main>
