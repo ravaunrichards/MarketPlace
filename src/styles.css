@@ -221,6 +221,8 @@ html,body,#root{width:100%;max-width:100%;min-width:320px}
 .app-shell>main,
 .app-shell>footer{box-sizing:border-box;width:100%;max-width:none;min-width:0}
 .app-shell>main{
+ width:100%;
+ max-width:none;
  display:flex;
  flex:1 0 auto;
  flex-direction:column;
