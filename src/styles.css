@@ -112,3 +112,85 @@
 .buyer-order-list h4{font:700 12px Manrope;margin:0 0 5px;color:#344337}
 .buyer-order-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;background:#f7f8f4;border-radius:5px}
 .buyer-order-list span{display:grid;gap:4px}.buyer-order-list strong{font:600 10px Manrope}.buyer-order-list small{font-size:9px;color:#788174}
+
+
+/* Full-page layout hardening: Marketplace, Buyer Centre and Seller Centre */
+.app-shell{width:100%;min-height:100vh;overflow-x:clip}
+.app-shell main{width:100%;min-width:0}
+.app-shell main>section{min-width:0}
+.app-shell :where(h1,h2,h3,h4,p,small,strong,span,a,button,label){overflow-wrap:anywhere}
+.topbar,.hero,.trust-strip,.catalog,.shopping-destination,.seller-banner,.centres-shell{min-width:0}
+.section-heading{flex-wrap:wrap;gap:12px}
+.section-heading>div{min-width:0;max-width:100%}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.product-card{min-width:0;display:flex;flex-direction:column}
+.product-card h3{line-height:1.4;overflow-wrap:anywhere}
+.product-meta{gap:8px;flex-wrap:wrap}
+.product-meta span{min-width:0}
+.product-bottom{gap:12px;flex-wrap:wrap}
+.product-bottom>strong{min-width:0}
+.centres-shell{width:calc(100% - clamp(36px,16vw,240px));max-width:1440px;margin:0 auto 76px;padding:clamp(18px,2.5vw,34px)}
+.centres-heading{min-width:0;flex-wrap:wrap}
+.centres-heading>div{min-width:0;flex:1 1 280px}
+.mode-switch{max-width:100%;flex-wrap:wrap}
+.centre-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.centre-card{min-width:0;overflow-wrap:anywhere}
+.centre-card>*{min-width:0;max-width:100%}
+.centre-form,.centre-form-row{min-width:0}
+.centre-form input,.centre-form select{max-width:100%}
+.saved-addresses>div,.store-row,.buyer-order-list>div{min-width:0;flex-wrap:wrap;align-items:flex-start}
+.saved-addresses span,.store-row>span,.buyer-order-list span{min-width:0;flex:1 1 160px;overflow-wrap:anywhere}
+.store-row>span:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.store-row input{width:min(100%,150px);min-width:0}
+.market-center{min-width:0;max-width:100%;overflow:hidden}
+.market-center-head,.market-center-head>div{min-width:0;max-width:100%}
+.market-center-tabs{max-width:100%;flex-wrap:wrap}
+.market-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.market-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.market-table-wrap table{min-width:680px}
+.admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.destination-card,.destination-card-copy{min-width:0}
+@media(max-width:900px){
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .centres-shell{width:calc(100% - 40px)}
+ .centre-grid{grid-template-columns:1fr}
+ .market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .announcement{padding:0 12px}
+ .topbar{gap:12px}
+ .hero{grid-template-columns:minmax(0,1fr);padding:42px 20px 24px}
+ .hero-copy{max-width:none}
+ .hero-art{width:100%;min-height:230px}
+ .catalog,.shopping-destination{padding-inline:18px}
+ .section-heading{align-items:flex-start}
+ .section-heading p{max-width:none}
+ .product-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+ .product-art{height:220px}
+ .product-card h3{font-size:15px}
+ .product-meta{font-size:10px}
+ .product-bottom{align-items:center}
+ .centres-shell{width:calc(100% - 28px);margin:0 auto 42px;padding:16px;border-radius:8px}
+ .centres-heading h2,.centres-intro h2{font-size:clamp(22px,7vw,28px)}
+ .mode-switch{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mode-switch button{min-width:0;padding:10px 8px}
+ .centre-card{padding:16px}
+ .centre-form-row{grid-template-columns:minmax(0,1fr)}
+ .saved-addresses>div,.store-row,.buyer-order-list>div{display:flex;flex-direction:column;align-items:stretch}
+ .store-row>span:last-child{width:100%}
+ .store-row input{width:100%;max-width:none}
+ .admin-grid,.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-center{padding:12px}
+ .market-center-tabs{gap:6px}
+ .market-center-tabs button{flex:0 0 auto;max-width:100%;white-space:normal}
+ .market-table-wrap table{min-width:640px}
+ .seller-banner{margin-inline:18px}
+ footer{align-items:flex-start}
+}
+@media(max-width:360px){
+ .product-art{height:190px}
+ .centres-shell{width:calc(100% - 20px);padding:12px}
+ .centre-card{padding:13px}
+ .admin-grid,.market-kpis{grid-template-columns:minmax(0,1fr)}
+}
