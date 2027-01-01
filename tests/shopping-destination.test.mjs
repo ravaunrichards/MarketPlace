@@ -14,4 +14,9 @@ test('Shopping Destination exposes the requested categories and official externa
   assert.ok(app.includes('id="shopping-destination"'));
   assert.ok(app.includes('target="_blank" rel="noreferrer noopener"'));
   assert.ok(app.includes('TIKORA does not process the external order or payment'));
+  for (const [, raw] of source.matchAll(/url:'([^']+)'/g)) {
+    const parsed = new URL(raw);
+    assert.equal(parsed.protocol, 'https:');
+    assert.equal(parsed.hostname.length > 0, true);
+  }
 });
