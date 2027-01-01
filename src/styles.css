@@ -194,3 +194,56 @@
  .centre-card{padding:13px}
  .admin-grid,.market-kpis{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/*
+ * Full-viewport contract for both standalone Marketplace and the TIKORA
+ * embedded route. The Buyer/Seller Centres are workspaces, not inset cards:
+ * remove legacy percentage margins and width calculations that made them
+ * appear as a narrow panel on larger displays.
+ */
+html,body,#root{width:100%;max-width:100%;min-width:320px}
+#root{min-height:100vh;min-height:100dvh}
+.app-shell{
+ box-sizing:border-box;
+ display:flex;
+ flex-direction:column;
+ width:100%;
+ max-width:none;
+ min-width:0;
+ min-height:100vh;
+ min-height:100dvh;
+ margin:0;
+ overflow-x:clip;
+}
+.app-shell>.announcement,
+.app-shell>.topbar,
+.app-shell>main,
+.app-shell>footer{box-sizing:border-box;width:100%;max-width:none;min-width:0}
+.app-shell>main{
+ display:flex;
+ flex:1 0 auto;
+ flex-direction:column;
+ align-items:stretch;
+ min-width:0;
+}
+.app-shell>main>section{box-sizing:border-box;width:100%;max-width:none;min-width:0}
+.app-shell>main>.centres-shell{
+ width:100%;
+ max-width:none;
+ min-height:calc(100dvh - 112px);
+ margin:0;
+ padding:clamp(18px,3vw,36px) clamp(16px,4vw,56px) 76px;
+ border-left:0;
+ border-right:0;
+ border-radius:0;
+}
+.app-shell>main>.centres-shell>.centre-grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+.app-shell>main>.centres-shell .centre-card{width:100%;max-width:none}
+@media(max-width:760px){
+ .app-shell>main>.centres-shell{min-height:calc(100dvh - 68px);padding:20px 16px max(76px,env(safe-area-inset-bottom))}
+ .app-shell>main>.centres-shell>.centre-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:460px){
+ .app-shell>main>.centres-shell{padding-inline:12px}
+}
