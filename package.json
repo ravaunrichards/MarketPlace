@@ -8,7 +8,11 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
+    "test": "node --test",
+    "check:tikora-standard": "node scripts/check-tikora-functional-standard.mjs",
+    "prebuild": "npm run check:tikora-standard",
+    "pretest": "npm run check:tikora-standard",
+    "release:readiness": "node scripts/check-release-readiness.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
